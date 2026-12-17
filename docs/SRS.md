@@ -26,12 +26,12 @@
 | Document | What it contains |
 | -------- | ---------------- |
 | [Task Order & Dependencies](TASK_ORDER.md) | Who does what, in which order, and who waits for whom |
-| [Git Team Guide](../GIT_GUIDE.md) | Branches, pull requests, reviews, integration and release |
-| [Project Brief (PDF)](../Load-Shedding-Aware%20Solar%20UPS%20Appliance%20Scheduler.pdf) | The project idea, constraints, algorithms and measures |
-| [Implementation Guide (PDF)](../Load-Shedding-Aware%20Solar%20UPS%20Appliance%20Scheduler%20%E2%80%94%20Implementation%20Guide.pdf) | The model, reference code, experiments and report plan |
-| [Equal Work Distribution (PDF)](../AI_Project_Equal_Work_Distribution.pdf) | The four member parts and their files |
+| [Git Team Guide](../GIT_GUIDE.md) | Branches, daily workflow, merging, integration and release |
+| Project Brief (PDF): *Load-Shedding-Aware Solar UPS Appliance Scheduler.pdf* | The project idea, constraints, algorithms and measures |
+| Implementation Guide (PDF): *Load-Shedding-Aware Solar UPS Appliance Scheduler — Implementation Guide.pdf* | The model, reference code, experiments and report plan |
+| Equal Work Distribution (PDF): *AI_Project_Equal_Work_Distribution.pdf* | The four member parts and their files |
 
-> **Source of truth.** The three PDFs above are the source of truth. When this SRS says **"proposed"**, the item is not in the PDFs. The team must confirm it on Day 1 (see [Section 15: Open Decisions](#15-open-decisions)).
+> **Source of truth.** The three PDFs above are the source of truth. They are not stored in this repo; every member should have a copy. When this SRS says **"proposed"**, the item is not in the PDFs. The team must confirm it on Day 1 (see [Section 15: Open Decisions](#15-open-decisions)).
 
 ---
 
@@ -152,7 +152,7 @@ These are **not** part of the core project:
 | pytest | Unit and integration tests |
 | `multiprocessing` (standard library) | Running experiments on all CPU cores |
 | `dataclasses`, `json`, `csv`, `random`, `time` (standard library) | Data model, input files, output files, seeds, timing |
-| Git and GitHub | Version control and pull requests |
+| Git and GitHub | Version control and team collaboration |
 | VS Code | Editor |
 | PuLP with CBC (optional) | Independent check of CSP optimality |
 | Streamlit (optional) | Demo app |
@@ -587,7 +587,7 @@ Definitions from Implementation Guide §7.3.
 
 ## 7. AI Algorithms and Implementation
 
-Full reference code for each part is in the [Implementation Guide (PDF)](../Load-Shedding-Aware%20Solar%20UPS%20Appliance%20Scheduler%20%E2%80%94%20Implementation%20Guide.pdf) (Steps 1 to 7). This section explains the ideas.
+Full reference code for each part is in the Implementation Guide PDF (Steps 1 to 7). This section explains the ideas.
 
 ### 7.1 Problem Formulation
 
@@ -902,8 +902,7 @@ Load-Shedding-Scheduler/
 ├── main.py                   # run one house, print + plot                     (Zoha)
 ├── requirements.txt          #                                                 (Ali)
 ├── .gitignore                #                                                 (Ali)
-├── GIT_GUIDE.md              # Git workflow
-└── *.pdf                     # the three source PDFs (brief, guide, distribution)
+└── GIT_GUIDE.md              # Git workflow
 ```
 
 ### 9.4 Source Code Modules
@@ -935,7 +934,7 @@ Full signatures are in [Section 11.1](#111-interfaces-to-agree-on-day-1).
 | Task names | `appliance#run` or `appliance@slot` | `ac#1`, `fridge@14` |
 | Slot numbers | Integers 0 to 47; `latest_end` is exclusive (can be 48) | `earliest=14` |
 | Tests | `test_<what>_<expected>` | `test_ac_in_outage_is_infeasible` |
-| Branches | `feature/<name>-<module>` | `feature/noor-simulator` |
+| Branches | One branch per member, lowercase first name | `zoha`, `noor`, `ali`, `aisha` |
 | Commits | `<TASK-ID>: <what you did>` | `A3: add MRV with degree tie-break` |
 
 ### 9.6 Git Workflow
@@ -943,9 +942,9 @@ Full signatures are in [Section 11.1](#111-interfaces-to-agree-on-day-1).
 Summary (details in the [Git Team Guide](../GIT_GUIDE.md)):
 
 - `main`: stable, final, working version. Only Ali merges `dev` into `main`, after all four agree.
-- `dev`: shared integration branch. Changes arrive only through reviewed Pull Requests.
-- `feature/<name>-<module>`: one branch per member per module.
-- Every PR targets `dev`, needs one teammate's approval, and must pass `python -m pytest`.
+- `dev`: shared integration branch. Each member merges their own branch into `dev` when a task is finished and `python -m pytest` passes.
+- `zoha`, `noor`, `ali`, `aisha`: one branch per member. All coding happens here.
+- 6 branches in total. Nobody writes code directly on `dev` or `main`.
 
 ---
 
@@ -955,7 +954,7 @@ Summary (details in the [Git Team Guide](../GIT_GUIDE.md)):
 
 | # | Concept | Simple explanation | Needed most by | Resources |
 | - | ------- | ------------------ | -------------- | --------- |
-| 1 | Energy basics: W, Wh, SOC, efficiency | Power (W) × time (h) = energy (Wh). SOC is how full the battery is. Efficiency loses some energy on charge and discharge. | Noor, Zoha | [Implementation Guide §1, §3](../Load-Shedding-Aware%20Solar%20UPS%20Appliance%20Scheduler%20%E2%80%94%20Implementation%20Guide.pdf) |
+| 1 | Energy basics: W, Wh, SOC, efficiency | Power (W) × time (h) = energy (Wh). SOC is how full the battery is. Efficiency loses some energy on charge and discharge. | Noor, Zoha | Implementation Guide PDF, §1 and §3 |
 | 2 | CSP formulation | A problem written as variables, domains and constraints. Here: start slots, legal slots, hard rules. | All | AIMA 4th ed. Ch. 6; [AIMA site](https://aima.cs.berkeley.edu/); [Berkeley CS188](https://inst.eecs.berkeley.edu/~cs188/) CSP lectures |
 | 3 | Backtracking search | Assign one variable at a time; undo when a rule breaks. | Ali | AIMA Ch. 6.3 |
 | 4 | MRV and degree heuristic | Choose the variable with the fewest legal values first; break ties by most constraints. Bad branches fail early. | Ali | AIMA Ch. 6.3.1 |
@@ -976,7 +975,7 @@ Summary (details in the [Git Team Guide](../GIT_GUIDE.md)):
 | 19 | pytest | Write and run automatic tests. | All | [pytest docs](https://docs.pytest.org/) |
 | 20 | NumPy, pandas, matplotlib | Arrays, tables, plots. | Noor, Aisha, Zoha | [NumPy beginners](https://numpy.org/doc/stable/user/absolute_beginners.html), [pandas tutorials](https://pandas.pydata.org/docs/getting_started/intro_tutorials/), [matplotlib quick start](https://matplotlib.org/stable/users/explain/quick_start.html) |
 | 21 | multiprocessing | Run many experiments at once on all CPU cores. | Aisha | [multiprocessing docs](https://docs.python.org/3/library/multiprocessing.html) |
-| 22 | Git and Pull Requests | Branch, commit, push, review, merge. | All | [Git Team Guide](../GIT_GUIDE.md), [Pro Git book](https://git-scm.com/book/en/v2), [GitHub PR docs](https://docs.github.com/en/pull-requests) |
+| 22 | Git branches and merging | Branch, commit, push, pull, merge. | All | [Git Team Guide](../GIT_GUIDE.md), [Pro Git: Branching and Merging](https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging) |
 
 AIMA = Russell & Norvig, *Artificial Intelligence: A Modern Approach*, 4th edition. Also use the course lecture slides on CSPs and local search.
 
@@ -1015,7 +1014,7 @@ Items in brackets are **small additions** so every member has coding and testing
 | ---- | ------ | ---- |
 | Integration Lead | Ali | Sets up the repo, runs the halfway check, merges `dev` into `main` for the release |
 | Interface keepers | Zoha (`model.py`) and Noor (`simulator.py`) | Must approve any change to shared data classes or simulator outputs |
-| Review pairs | Zoha ↔ Noor, Ali ↔ Aisha | Each reviews the other's Pull Requests |
+| Buddy pairs | Zoha ↔ Noor, Ali ↔ Aisha | Help each other when stuck; take over urgent work if one is away |
 | Report assembly | Zoha | Puts all sections together in the Implementation Guide §8.3 structure |
 | Final submission | Ali | Uploads the final submission |
 
@@ -1190,7 +1189,7 @@ The project lasts **at most 7 days**, so the **Week** column is replaced by **Da
 
 #### 11.2.1 Zoha Sohail
 
-Area 1: Problem Model & Input Data. Branches: `feature/zoha-model-data`, `feature/zoha-demo`.
+Area 1: Problem Model & Input Data. Branch: `zoha`.
 
 | Task ID | Task Description | Expected Deliverable | Est. Duration | Day |
 | ------- | ---------------- | -------------------- | ------------- | --- |
@@ -1209,7 +1208,7 @@ Area 1: Problem Model & Input Data. Branches: `feature/zoha-model-data`, `featur
 
 #### 11.2.2 Noor Fatima
 
-Area 2: Shared Simulator. Branches: `feature/noor-simulator`, `feature/noor-metrics`, `feature/noor-integration-tests`.
+Area 2: Shared Simulator. Branch: `noor`.
 
 | Task ID | Task Description | Expected Deliverable | Est. Duration | Day |
 | ------- | ---------------- | -------------------- | ------------- | --- |
@@ -1221,16 +1220,16 @@ Area 2: Shared Simulator. Branches: `feature/noor-simulator`, `feature/noor-metr
 | N6 | Speed up the simulator with NumPy (SH-02); regression test: old vs new on 200 random schedules, tolerance 1e-6 | Faster simulator + regression test | 3 h | Day 4 |
 | N7 | Draft report: simulator logic, battery policy, the two monotone properties, evaluation metrics | Report section draft | 3 h | Day 5 AM |
 | N8 | Build result tables from `runs.csv` and `ablation.csv` with `metrics.py` | `results/summary.csv` + report tables | 2.5 h | Day 5 PM |
-| N9 | Final regression on `dev`: all tests, `main.py`, re-run 3 random sweep rows and confirm the same numbers (TC-SYS-03, TC-SYS-04) | Check results posted in the release PR | 2.5 h | Day 6 AM |
+| N9 | Final regression on `dev`: all tests, `main.py`, re-run 3 random sweep rows and confirm the same numbers (TC-SYS-03, TC-SYS-04) | Check results posted in the group chat before the release | 2.5 h | Day 6 AM |
 | N10 | Slides for simulator and metrics; check every number in the report and slides against the CSV files; rehearsal; viva practice | Slides + checked numbers | 4 h | Day 7 |
 
 #### 11.2.3 Ali Zafar Awan
 
-Area 3: CSP Algorithm, and Integration Lead. Branches: `feature/ali-csp`, `feature/ali-ablation` (plus `feature/ali-task-status` for daily status updates in TASK_ORDER.md).
+Area 3: CSP Algorithm, and Integration Lead. Branch: `ali`.
 
 | Task ID | Task Description | Expected Deliverable | Est. Duration | Day |
 | ------- | ---------------- | -------------------- | ------------- | --- |
-| A1 | Repo setup: folders, `src/__init__.py`, `requirements.txt`, `.gitignore`, `docs/`, first commit on `main`, create `dev`, branch protection; `src/csp.py` stub with `solve_csp` signature and result keys | Everyone can clone and branch from `dev` | 1.5 h | Day 1 AM |
+| A1 | Repo setup: folders, `src/__init__.py`, `requirements.txt`, `.gitignore`, `docs/`, first commit on `main`, create `dev` and the branches `zoha`, `noor`, `ali`, `aisha`; `src/csp.py` stub with `solve_csp` signature and result keys | Everyone can clone and branch from `dev` | 1.5 h | Day 1 AM |
 | A2 | Plain backtracking: `consistent()`, `solve_csp()` with all switches off, `Timeout`, `nodes`/`evals`/`first_solution_s`, status and result dict | Plain backtracking runs on a hand-made 3-task instance | 3 h | Day 1 PM |
 | A3 | Add MRV with degree tie-break (`mrv`) and forward checking (`fc`) | Both switches work alone and together | 4 h | Day 2 |
 | A4 | Add least-cost value ordering (`lcv`) and branch-and-bound (`bnb`); speed-ups SH-01 | All four switches; faster solver | 4 h | Day 3 AM |
@@ -1239,12 +1238,12 @@ Area 3: CSP Algorithm, and Integration Lead. Branches: `feature/ali-csp`, `featu
 | A7 | Write `src/ablation.py`: the five variants on n = 4 to 12 with the same instances; smoke run on n = 4 (TC-EXP-03) | Ablation script | 2.5 h | Day 4 |
 | A8 | Run the full ablation; commit `results/ablation.csv` | `ablation.csv` | 2 h hands-on (+ run time) | Day 4 night – Day 5 AM |
 | A9 | Report: CSP methodology, brute-force testing, ablation table and discussion, search trace for a 5-appliance instance (Implementation Guide §4.4) | Report section | 4 h | Day 5 PM |
-| A10 | **Release:** PR `dev` → `main`; release checklist; approval from all three teammates; merge; tag `v1.0` | Tagged `main` | 1.5 h | Day 6 PM |
+| A10 | **Release:** release checklist; all four say OK; merge `dev` into `main`; tag `v1.0` | Tagged `main` | 1.5 h | Day 6 PM |
 | A11 | Slides for CSP and ablation; rehearsal; viva practice; final submission upload | Slides + submission | 4 h | Day 7 |
 
 #### 11.2.4 Aisha Atif
 
-Area 4: GA, Hill Climbing & Comparison. Branches: `feature/aisha-ga-hc`, `feature/aisha-experiments`, `feature/aisha-plots`.
+Area 4: GA, Hill Climbing & Comparison. Branch: `aisha`.
 
 | Task ID | Task Description | Expected Deliverable | Est. Duration | Day |
 | ------- | ---------------- | -------------------- | ------------- | --- |
@@ -1420,8 +1419,8 @@ Mark each test ✅ Pass or ❌ Fail when it is run. ⬜ = not run yet.
 | R-05 | CSP too slow even for small n | Brute-force check and ablation delayed | Speed-ups SH-01; test with n ≤ 5 first |
 | R-06 | GA tuned on the test instances | Unfair comparison | Separate tuning seeds (11.1.6) |
 | R-07 | Different Python versions or machines | Different results or errors | Same Python minor version; all final runs on one machine |
-| R-08 | Merge conflicts | Lost time, broken code | One owner per file; small PRs; pull `dev` often |
-| R-09 | A member is unavailable for a day | Their tasks block others | The review partner knows the code and can take over urgent tasks |
+| R-08 | Merge conflicts | Lost time, broken code | One owner per file; small commits; pull `dev` often; one person merges into `dev` at a time |
+| R-09 | A member is unavailable for a day | Their tasks block others | The buddy partner knows the code and can take over urgent tasks |
 | R-10 | Real tariff or timetable values not found | Demo uses placeholders | Keep the guide's placeholder values and say so in the report |
 
 ### 14.2 Limitations

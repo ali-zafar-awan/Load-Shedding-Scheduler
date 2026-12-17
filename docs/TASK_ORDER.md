@@ -48,8 +48,8 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 | Day 4 | Z7 | N6 | A7 | S6, S7 | – |
 | Day 4 night – Day 5 AM | Z8 | N7 | A8 | S8 | **GATE 3** (S8, A8) |
 | Day 5 PM | Z9 | N8 | A9 | S9 | – |
-| Day 6 AM | Z10 | N9 | review | S10 | – |
-| Day 6 PM | Z11 | review | A10 | review | Release `v1.0` |
+| Day 6 AM | Z10 | N9 | release prep | S10 | – |
+| Day 6 PM | Z11 | release check | A10 | release check | Release `v1.0` |
 | Day 7 | Z12 | N10 | A11 | S11 | Submission |
 
 ---
@@ -62,7 +62,7 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 
 | Task | Who | What | Waits for |
 | ---- | --- | ---- | --------- |
-| ⬜ A1 | Ali | Create repo structure, `src/__init__.py`, `requirements.txt`, `.gitignore`; first commit on `main`; create `dev`; branch protection; `src/csp.py` stub | Nothing |
+| ⬜ A1 | Ali | Create repo structure, `src/__init__.py`, `requirements.txt`, `.gitignore`; first commit on `main`; create `dev` and the branches `zoha`, `noor`, `ali`, `aisha`; `src/csp.py` stub | Nothing |
 | ⬜ Z1 | Zoha | `src/model.py`: `SLOTS`, `DT_H`, `Task`, `Battery`, `Instance` | Nothing (push once A1 is on GitHub) |
 | ⬜ Z2 | Zoha | `data/house.json`, `timetable.json`, `tariff.json`, `appliances.json` | Nothing (push once A1 is on GitHub) |
 | ⬜ N1 | Noor | `src/simulator.py` stub: `SimResult` and function signatures | Nothing (push once A1 is on GitHub) |
@@ -90,7 +90,7 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 | ⬜ A3 | Ali | MRV with degree tie-break, and forward checking | A2, N2 |
 | ⬜ S3 | Aisha | `greedy_seeds()` and `src/hill_climb.py` | S2, N2 |
 
-**Integration point:** after GATE 1, the simulator is the fixed judge. Any later change to it needs approval from Noor and Ali, and marks dependent tasks 🔄.
+**Integration point:** after GATE 1, the simulator is the fixed judge. Any later change to it needs a yes from Noor and Ali, and marks dependent tasks 🔄.
 
 ### Step 4 — Finish Modules and Unit Tests (Day 3 Morning)
 
@@ -120,7 +120,7 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 
 | Task | Who | What | Waits for |
 | ---- | --- | ---- | --------- |
-| ⬜ A6 | Ali | Halfway integration check: all PRs merged, `python -m pytest` green on a fresh clone of `dev`, `main.py` runs all three algorithms, harness smoke CSV correct; interfaces frozen | All tasks in Steps 1–5 |
+| ⬜ A6 | Ali | Halfway integration check: all work merged into `dev`, `python -m pytest` green on a fresh clone of `dev`, `main.py` runs all three algorithms, harness smoke CSV correct; interfaces frozen | All tasks in Steps 1–5 |
 
 **If the halfway mark is missed:** use the cut list in [SRS §11.4](SRS.md#114-halfway-mark). Do not start Step 6 with broken tests.
 
@@ -166,16 +166,16 @@ Start both long runs on **Day 4 evening** on **one machine** (the same machine f
 | ⬜ N9 | Noor | Final regression on `dev`: all tests, `main.py`, re-run 3 sweep rows | S9, N8, Z9, A8 |
 | ⬜ Z10 | Zoha | Live demo plan, backup screenshot, test run on a teammate's laptop | Z9 |
 
-Ali uses this time to review open PRs and prepare the release checklist.
+Ali uses this time to check `dev` and prepare the release checklist.
 
 ### Step 10 — Release and Report Assembly (Day 6 Afternoon)
 
 | Task | Who | What | Waits for |
 | ---- | --- | ---- | --------- |
-| ⬜ A10 | Ali | **Release:** PR `dev` → `main`, approved by Zoha, Noor and Aisha; merge; tag `v1.0` | N9 |
+| ⬜ A10 | Ali | **Release:** all four say OK on the release checklist; Ali merges `dev` into `main`; tag `v1.0` | N9 |
 | ⬜ Z11 | Zoha | Assemble the full report (Implementation Guide §8.3 structure) | Z8, N7, N8, A9, S10, Z9 |
 
-Noor and Aisha review the release PR (part of A10) and read the report draft as Zoha assembles it.
+Noor and Aisha run the release checklist on their own laptops (part of A10) and read the report draft as Zoha assembles it.
 
 ### Step 11 — Slides, Demo, Viva and Submission (Day 7)
 
@@ -237,7 +237,7 @@ Every member presents their own area **and** must be able to answer all viva que
 | 7 | A7 | `ablation.py` | Day 4 | **Zoha (Z4)** |
 | 8 | A8 | Full ablation run | Day 4 night – Day 5 AM | **Noor (N6)** or the skip decision |
 | 9 | A9 | Report: CSP section | Day 5 PM | Nothing |
-| 10 | A10 | Release `dev` → `main`, tag `v1.0` | Day 6 PM | **Noor (N9)**; approvals from Zoha, Noor and Aisha |
+| 10 | A10 | Release `dev` → `main`, tag `v1.0` | Day 6 PM | **Noor (N9)**; OK from Zoha, Noor and Aisha |
 | 11 | A11 | Slides; final submission | Day 7 | **Zoha (Z11)** |
 
 ### Aisha Atif (Area 4: GA, Hill Climbing & Comparison)
@@ -318,5 +318,5 @@ flowchart LR
 
 1. Each member says: what I finished, what I am doing today, what is blocking me.
 2. Ali checks every task on the critical chain. Is it on time?
-3. If a chain task is late, the team helps its owner first. The review partner (Zoha ↔ Noor, Ali ↔ Aisha) is the first helper.
+3. If a chain task is late, the team helps its owner first. The buddy partner (Zoha ↔ Noor, Ali ↔ Aisha) is the first helper.
 4. Ali updates the ⬜ / 🔄 / ✅ icons in this file.
