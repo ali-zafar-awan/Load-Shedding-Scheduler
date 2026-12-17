@@ -90,7 +90,7 @@ VS Code also shows the current branch in the **bottom-left corner**. Always chec
 
 ## Daily workflow
 
-The examples use `zoha`. Use **your own** branch name.
+In the commands below, replace `<your-branch>` with **your own** branch name (`zoha`, `noor`, `ali` or `aisha`).
 
 ### Step 1: Before you start work, get the latest code
 
@@ -98,7 +98,7 @@ The examples use `zoha`. Use **your own** branch name.
 git status                # should say "nothing to commit, working tree clean"
 git switch dev
 git pull                  # download the newest dev
-git switch zoha           # back to your branch
+git switch <your-branch>  # back to your branch
 git merge dev             # bring everyone's latest work into your branch
 ```
 
@@ -118,7 +118,7 @@ git commit -m "Z3: expand fridge into 12 tasks"
 git push
 ```
 
-> The first time, Git may ask you to use `git push -u origin zoha`. Run exactly what it suggests.
+> The first time, Git may ask you to use `git push -u origin <your-branch>`. Run exactly what it suggests.
 
 Start every commit message with your task ID (`Z3`, `N2`, `A4`, `S1`...). Commit often (every small finished piece), not once at the end of the day.
 
@@ -129,7 +129,7 @@ Someone else may have merged into `dev` while you worked.
 ```bash
 git switch dev
 git pull
-git switch zoha
+git switch <your-branch>
 git merge dev
 python -m pytest          # make sure everything still works
 git push
@@ -142,9 +142,9 @@ If Git reports a **conflict**, see the section below before continuing.
 ```bash
 git switch dev
 git pull                  # once more, in case dev changed in the last minutes
-git merge zoha
+git merge <your-branch>
 git push
-git switch zoha           # go back to your branch
+git switch <your-branch>  # go back to your branch
 ```
 
 > Tell the group chat before you do this. **Only one person merges into `dev` at a time.**
