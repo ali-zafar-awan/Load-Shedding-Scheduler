@@ -1,6 +1,6 @@
 # Load-Shedding-Aware Solar/UPS Appliance Scheduler — Task Order & Dependencies
 
-This file shows **who does what, in which order, and who is waiting for whom**. Task details (deliverables, hours) are in the [SRS, Section 11.2](SRS.md#112-individual-task-lists). Git steps are in the [Git Team Guide](../GIT_GUIDE.md).
+This file shows **who does what, in which order, and who is waiting for whom**. Task details (deliverables, hours) are in the [SRS, Section 11.2](SRS.md#112-individual-task-lists). Git steps are in the [Git Team Guide](GIT_GUIDE.md).
 
 | Member | Area | Task IDs | SRS Reference |
 | ------ | ---- | -------- | ------------- |
@@ -20,6 +20,7 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 - A task can start only after **all** tasks in its **"Waits for"** column are complete (✅ and merged into `dev`).
 - **"Nothing"** means the task can start immediately.
 - If one person has two tasks in the same step, do them in the order listed.
+- **When you finish a task, you update its icon yourself** (⬜ → ✅). See "Who updates the icons" below.
 
 ## Legend
 
@@ -29,9 +30,13 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 | 🔄 | Must be redone or re-tested (something it depends on changed) |
 | ✅ | Completed and merged into `dev` |
 
-**Who updates the icons:** Ali (Integration Lead) updates this file once a day at the stand-up, so four people are not editing it at the same time. Tell Ali when your task is merged.
+**Who updates the icons:** each person updates the icon of **their own task** when they finish it. Example: when Zoha finishes Z1, Zoha changes `⬜ Z1` to `✅ Z1` in Section 1.
 
-**When to use 🔄:** if a merged file changes after other tasks were built on it (for example `model.py` or `simulator.py`), every task that "waits for" it becomes 🔄. Its owner re-runs their tests and switches it back to ✅.
+- Change the icon **on your own branch, before you merge into `dev`** ([Git Team Guide](GIT_GUIDE.md#step-4-when-your-task-is-finished-update-your-icon-then-update-from-dev), Step 4). It then turns ✅ at the same moment the task is merged into `dev`.
+- Change **only your own task's row**. Never edit another person's icon (the one exception is marking 🔄, below).
+- If you forgot and already merged, make one small commit on your branch that only changes the icon, and merge it into `dev`.
+
+**When to use 🔄:** if a merged file changes after other tasks were built on it (for example `model.py` or `simulator.py`), every task that "waits for" it becomes 🔄. The person who changed the file marks those tasks 🔄 in the same merge. Each task's owner then re-runs their tests and switches it back to ✅.
 
 ---
 
@@ -319,4 +324,4 @@ flowchart LR
 1. Each member says: what I finished, what I am doing today, what is blocking me.
 2. Ali checks every task on the critical chain. Is it on time?
 3. If a chain task is late, the team helps its owner first. The buddy partner (Zoha ↔ Noor, Ali ↔ Aisha) is the first helper.
-4. Ali updates the ⬜ / 🔄 / ✅ icons in this file.
+4. Ali checks that the ⬜ / 🔄 / ✅ icons in this file match what is really merged in `dev`, and reminds anyone who forgot to update their own icon.

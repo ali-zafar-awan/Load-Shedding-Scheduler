@@ -26,7 +26,7 @@
 | Document | What it contains |
 | -------- | ---------------- |
 | [Task Order & Dependencies](TASK_ORDER.md) | Who does what, in which order, and who waits for whom |
-| [Git Team Guide](../GIT_GUIDE.md) | Branches and daily workflow |
+| [Git Team Guide](GIT_GUIDE.md) | Branches and daily workflow |
 | Project Brief (PDF): *Load-Shedding-Aware Solar UPS Appliance Scheduler.pdf* | The project idea, constraints, algorithms and measures |
 | Implementation Guide (PDF): *Load-Shedding-Aware Solar UPS Appliance Scheduler — Implementation Guide.pdf* | The model, reference code, experiments and report plan |
 | Equal Work Distribution (PDF): *AI_Project_Equal_Work_Distribution.pdf* | The four member parts and their files |
@@ -898,11 +898,11 @@ Load-Shedding-Scheduler/
 │   └── figures/              # ★ PNG plots                                     (Aisha, Zoha)
 ├── docs/
 │   ├── SRS.md                # this document
-│   └── TASK_ORDER.md         # task order and dependencies
+│   ├── TASK_ORDER.md         # task order and dependencies
+│   └── GIT_GUIDE.md          # Git workflow
 ├── main.py                   # run one house, print + plot                     (Zoha)
 ├── requirements.txt          #                                                 (Ali)
-├── .gitignore                #                                                 (Ali)
-└── GIT_GUIDE.md              # Git workflow
+└── .gitignore                #                                                 (Ali)
 ```
 
 ### 9.4 Source Code Modules
@@ -939,7 +939,7 @@ Full signatures are in [Section 11.1](#111-interfaces-to-agree-on-day-1).
 
 ### 9.6 Git Workflow
 
-Summary (details in the [Git Team Guide](../GIT_GUIDE.md)):
+Summary (details in the [Git Team Guide](GIT_GUIDE.md)):
 
 - `main`: stable, final, working version. Only Ali merges `dev` into `main`, after all four agree.
 - `dev`: shared integration branch. Each member merges their own branch into `dev` when a task is finished and `python -m pytest` passes.
@@ -975,7 +975,7 @@ Summary (details in the [Git Team Guide](../GIT_GUIDE.md)):
 | 19 | pytest | Write and run automatic tests. | All | [pytest docs](https://docs.pytest.org/) |
 | 20 | NumPy, pandas, matplotlib | Arrays, tables, plots. | Noor, Aisha, Zoha | [NumPy beginners](https://numpy.org/doc/stable/user/absolute_beginners.html), [pandas tutorials](https://pandas.pydata.org/docs/getting_started/intro_tutorials/), [matplotlib quick start](https://matplotlib.org/stable/users/explain/quick_start.html) |
 | 21 | multiprocessing | Run many experiments at once on all CPU cores. | Aisha | [multiprocessing docs](https://docs.python.org/3/library/multiprocessing.html) |
-| 22 | Git branches and merging | Branch, commit, push, pull, merge. | All | [Git Team Guide](../GIT_GUIDE.md), [Pro Git: Branching and Merging](https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging) |
+| 22 | Git branches and merging | Branch, commit, push, pull, merge. | All | [Git Team Guide](GIT_GUIDE.md), [Pro Git: Branching and Merging](https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging) |
 
 AIMA = Russell & Norvig, *Artificial Intelligence: A Modern Approach*, 4th edition. Also use the course lecture slides on CSPs and local search.
 
@@ -1234,7 +1234,7 @@ Area 3: CSP Algorithm, and Integration Lead. Branch: `ali`.
 | A3 | Add MRV with degree tie-break (`mrv`) and forward checking (`fc`) | Both switches work alone and together | 4 h | Day 2 |
 | A4 | Add least-cost value ordering (`lcv`) and branch-and-bound (`bnb`); speed-ups SH-01 | All four switches; faster solver | 4 h | Day 3 AM |
 | A5 | Write `tests/test_csp.py`: brute-force check for n ≤ 5, infeasible case, timeout, switch combinations (TC-CSP-01 to 06). **GATE 2** | Passing CSP tests | 3 h | Day 3 PM |
-| A6 | **Halfway integration check** on `dev` (Section 11.4); update statuses in TASK_ORDER.md | Halfway checklist ticked | 1.5 h | End of Day 3 |
+| A6 | **Halfway integration check** on `dev` (Section 11.4); check that the status icons in TASK_ORDER.md match what is merged in `dev` (each member updates their own icons) | Halfway checklist ticked | 1.5 h | End of Day 3 |
 | A7 | Write `src/ablation.py`: the five variants on n = 4 to 12 with the same instances; smoke run on n = 4 (TC-EXP-03) | Ablation script | 2.5 h | Day 4 |
 | A8 | Run the full ablation; commit `results/ablation.csv` | `ablation.csv` | 2 h hands-on (+ run time) | Day 4 night – Day 5 AM |
 | A9 | Report: CSP methodology, brute-force testing, ablation table and discussion, search trace for a 5-appliance instance (Implementation Guide §4.4) | Report section | 4 h | Day 5 PM |

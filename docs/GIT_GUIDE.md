@@ -25,7 +25,7 @@ dev              ●────────●────────●──
 your branch        ●──●──●    ●──●─●
 ```
 
-What to build is in the [SRS](docs/SRS.md). Who does what, and in which order, is in [TASK_ORDER.md](docs/TASK_ORDER.md).
+What to build is in the [SRS](SRS.md). Who does what, and in which order, is in [TASK_ORDER.md](TASK_ORDER.md).
 
 ---
 
@@ -104,7 +104,7 @@ git merge dev             # bring everyone's latest work into your branch
 
 ### Step 2: Do your work
 
-Do your task from [TASK_ORDER.md](docs/TASK_ORDER.md) on your branch. Run the tests:
+Do your task from [TASK_ORDER.md](TASK_ORDER.md) on your branch. Run the tests:
 
 ```bash
 python -m pytest
@@ -122,9 +122,16 @@ git push
 
 Start every commit message with your task ID (`Z3`, `N2`, `A4`, `S1`...). Commit often (every small finished piece), not once at the end of the day.
 
-### Step 4: When your task is finished, update from dev again
+### Step 4: When your task is finished, update your icon, then update from dev
 
-Someone else may have merged into `dev` while you worked.
+First, mark your task as done. Open `docs/TASK_ORDER.md`, find your task's row in Section 1 and change `⬜` to `✅` (for example `⬜ Z3` → `✅ Z3`). Change **only your own task's row**. Then commit it:
+
+```bash
+git add docs/TASK_ORDER.md
+git commit -m "Z3: mark Z3 done in TASK_ORDER"
+```
+
+Someone else may have merged into `dev` while you worked, so update from `dev` again:
 
 ```bash
 git switch dev
@@ -151,7 +158,7 @@ git switch <your-branch>  # go back to your branch
 
 ### Step 6: Tell the others
 
-Post in the group chat, for example: "Z3 is in dev." Anyone waiting for your task (see [TASK_ORDER.md](docs/TASK_ORDER.md)) starts their next task with **Step 1** so they receive your work.
+Post in the group chat, for example: "Z3 is in dev." Anyone waiting for your task (see [TASK_ORDER.md](TASK_ORDER.md)) starts their next task with **Step 1** so they receive your work.
 
 ---
 
@@ -182,6 +189,8 @@ git commit -m "Resolve merge conflict with dev"
 
 If you're unsure which version is correct, **ask the teammate who wrote the other part** instead of guessing.
 
+**Conflict in `docs/TASK_ORDER.md`?** This is normal when two people update icons on rows next to each other (for example Z1 and Z2). Keep **both** changes: your icon and the other person's icon. In VS Code, edit by hand so that each row has its newest icon. Never put back a `⬜` that someone else changed to `✅`.
+
 ---
 
 ## Rules
@@ -191,8 +200,8 @@ If you're unsure which version is correct, **ask the teammate who wrote the othe
 3. **Run `git status` before every `git switch`.** Uncommitted changes can block the switch or follow you to the wrong branch.
 4. **Pull from `dev` before you start and before you merge.**
 5. **Never push code that doesn't run.** `python -m pytest` must pass.
-6. **Edit only your own files.** Two people editing the same file causes most conflicts. The owner of each file is in [SRS §9.3](docs/SRS.md#93-project-folder-structure).
-7. **Ask in the group chat before changing a shared name** (data classes, function names, CSV columns in [SRS §11.1](docs/SRS.md#111-interfaces-to-agree-on-day-1)). Other people's code depends on them.
+6. **Edit only your own files.** Two people editing the same file causes most conflicts. The owner of each file is in [SRS §9.3](SRS.md#93-project-folder-structure). **Exception:** everyone edits `docs/TASK_ORDER.md`, but only the icons of their own tasks (Step 4).
+7. **Ask in the group chat before changing a shared name** (data classes, function names, CSV columns in [SRS §11.1](SRS.md#111-interfaces-to-agree-on-day-1)). Other people's code depends on them.
 8. **Don't commit** `.venv/`, `__pycache__/`, test output or passwords.
 9. **Write clear commit messages** with your task ID: "A3: add MRV", not "update" or "fix".
 
