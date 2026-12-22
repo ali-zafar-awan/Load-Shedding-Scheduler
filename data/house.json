@@ -1,0 +1,16 @@
+{
+  "battery": {
+    "capacity_wh": 3600,
+    "soc0": 1.0,
+    "soc_min": 0.5,
+    "max_charge_w": 500,
+    "inverter_w": 1000,
+    "eff": 0.85
+  },
+  "grid_cap_w": 5000,
+  "base_w": 150,
+  "panel_kw": 1.0,
+  "sunrise_h": 6.7,
+  "sunset_h": 17.2,
+  "weather": 0.8
+}
