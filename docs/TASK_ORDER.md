@@ -71,7 +71,7 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 | ⬜ Z1 | Zoha | `src/model.py`: `SLOTS`, `DT_H`, `Task`, `Battery`, `Instance` | A1 |
 | ⬜ Z2 | Zoha | `data/house.json`, `timetable.json`, `tariff.json`, `appliances.json` | A1 |
 | ⬜ N1 | Noor | `src/simulator.py` stub: `SimResult` and function signatures | A1 |
-| ⬜ S1 | Aisha | `src/ga.py` stub and `CSV_COLUMNS` in `src/experiments.py` | A1 |
+| ✅ S1 | Aisha | `src/ga.py` stub and `CSV_COLUMNS` in `src/experiments.py` | A1 |
 
 **End of step:** all stubs merged into `dev`. Everyone pulls `dev`. From now on, everyone can `import` everyone else's module.
 
