@@ -69,7 +69,27 @@ def mutate(genes, doms, rng):
 
 def greedy_seeds(inst: Instance, doms: list) -> list[list[int]]:
     """Return two greedy schedules."""
-    raise NotImplementedError
+    order = list(range(len(doms)))
+    order.sort(key=lambda i: inst.tasks[i].power_w, reverse=True)
+
+    seeds = []
+    for check_rules in [True, False]:
+        assign = {}
+        for i in order:
+            best_score = None
+            for slot in doms[i]:
+                trial = {**assign, i: slot}
+                r = simulate(inst, trial)
+                broken = 0
+                if check_rules:
+                    broken = total_violations(inst, trial, r)
+                score = (broken, r.cost)
+                if best_score is None or score < best_score:
+                    best_score = score
+                    best_slot = slot
+            assign[i] = best_slot
+        seeds.append([assign[i] for i in range(len(doms))])
+    return seeds
 
 
 def run_ga(inst: Instance, pop_size=60, gens=300, pc=0.9, elite=2, k=3,
@@ -80,8 +100,10 @@ def run_ga(inst: Instance, pop_size=60, gens=300, pc=0.9, elite=2, k=3,
     doms = [t.domain() for t in inst.tasks]
 
     pop = [random_genes(doms, rng) for _ in range(pop_size)]
+    pop += greedy_seeds(inst, doms)
     fits = [evaluate(inst, g)[0] for g in pop]
-    evals = len(pop)
+    # each greedy seed simulates every slot once
+    evals = len(pop) + 2 * sum(len(d) for d in doms)
     best_fit = min(fits)
     best = pop[fits.index(best_fit)]
     no_change = 0
