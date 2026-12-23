@@ -82,7 +82,7 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 | ⬜ Z3 | Zoha | Loader: `clock_to_slot()`, `solar_profile()`, `load_instance()`; appliances → tasks | Z1, Z2 |
 | ⬜ N2 | Noor | Full simulator: load profile, energy flow, cost, violations, precedence check | Z1, N1 |
 | ⬜ A2 | Ali | Plain backtracking, `consistent()`, timeout, statistics | A1, Z1, N1 |
-| ⬜ S2 | Aisha | GA core: chromosome, fitness, selection, crossover, mutation, elitism, stopping | Z1, N1, S1 |
+| ✅ S2 | Aisha | GA core: chromosome, fitness, selection, crossover, mutation, elitism, stopping | Z1, N1, S1 |
 
 **Integration point:** Ali and Aisha code against Noor's **stub** in this step. They test against the real simulator once N2 is merged (expected by the end of Day 1).
 
