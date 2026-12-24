@@ -5,8 +5,8 @@ simulator checks the partial schedule. If a rule is broken, the choice is
 undone and the next slot is tried. This is safe because adding a task only
 adds load, so a broken partial schedule can never be repaired later.
 
-Done so far: plain backtracking (A2). Still to come: MRV + forward checking
-(A3) and least-cost ordering + branch-and-bound (A4).
+Done so far: plain backtracking (A2), MRV and forward checking (A3). Still to
+come: least-cost ordering + branch-and-bound (A4).
 """
 
 from __future__ import annotations
@@ -47,6 +47,21 @@ def consistent(inst: Instance, assign: dict[int, int]) -> tuple[bool, SimResult]
     return ok, r
 
 
+def pick_task(
+    inst: Instance, assign: dict[int, int], domains: list[list[int]]
+) -> int:
+    """Return the free task with the fewest start slots left (MRV).
+
+    Ties go to the task with the most precedence links, then to the one with
+    the highest power, then to the first in the list (FR-CSP-04).
+    """
+    def rank(i: int) -> tuple:
+        links = sum(i in pair for pair in inst.precedence)
+        return len(domains[i]), -links, -inst.tasks[i].power_w, i
+
+    return min((i for i in range(len(domains)) if i not in assign), key=rank)
+
+
 def solve_csp(
     inst: Instance,
     time_limit: float = 60.0,
@@ -73,14 +88,12 @@ def solve_csp(
     Raises:
         NotImplementedError: if a switch is on that is not written yet.
     """
-    if mrv or fc:
-        raise NotImplementedError("mrv and fc are added in A3; pass False")
     if lcv or bnb:
         raise NotImplementedError("lcv and bnb are added in A4; pass False")
 
     start_time = time.perf_counter()
-    domains = [task.domain() for task in inst.tasks]
-    n = len(domains)
+    all_domains = [list(task.domain()) for task in inst.tasks]
+    n = len(all_domains)
     result = {
         "assign": None,
         "cost": float("inf"),
@@ -101,21 +114,48 @@ def solve_csp(
         result["evals"] += 1
         return consistent(inst, assign)
 
-    def backtrack(assign: dict[int, int], cost: float) -> bool:
+    def forward_check(
+        assign: dict[int, int], domains: list[list[int]]
+    ) -> list[list[int]] | None:
+        """Keep only the start slots that still work for each free task.
+
+        Return the new domains, or None if some task has no slot left.
+        """
+        new_domains = list(domains)
+        for j in range(n):
+            if j in assign:
+                continue
+            new_domains[j] = [
+                slot for slot in domains[j] if check({**assign, j: slot})[0]
+            ]
+            if not new_domains[j]:
+                return None
+        return new_domains
+
+    def backtrack(
+        assign: dict[int, int], domains: list[list[int]], cost: float
+    ) -> bool:
         """Extend a consistent schedule. Return True to stop the search."""
         result["nodes"] += 1
         if len(assign) == n:
-            result["assign"] = assign.copy()
+            result["assign"] = dict(sorted(assign.items()))
             result["cost"] = cost
             result["first_solution_s"] = elapsed()
             return True
 
-        i = len(assign)  # next free task, in list order
+        if mrv:
+            i = pick_task(inst, assign, domains)
+        else:
+            i = len(assign)  # next free task, in list order
+
         for slot in domains[i]:
             assign[i] = slot
             ok, r = check(assign)
-            if ok and backtrack(assign, r.cost):
-                return True
+            if ok:
+                new_domains = forward_check(assign, domains) if fc else domains
+                if new_domains is not None:
+                    if backtrack(assign, new_domains, r.cost):
+                        return True
             del assign[i]
         return False
 
@@ -123,7 +163,7 @@ def solve_csp(
         # The base load alone may already break a rule.
         ok, r = check({})
         if ok:
-            backtrack({}, r.cost)
+            backtrack({}, all_domains, r.cost)
     except Timeout:
         result["status"] = "timeout"
 
