@@ -1,19 +1,20 @@
 """CSP solver: backtracking search over task start slots (owner: Ali).
 
-Stub from task A1. The signatures and result keys below are the ones agreed
-in SRS Section 11.1, so teammates can import and code against them now.
-The search itself is added in A2 (plain backtracking), A3 (MRV + forward
-checking) and A4 (least-cost ordering + branch-and-bound).
+Tasks are given a start slot one at a time. After each choice the shared
+simulator checks the partial schedule. If a rule is broken, the choice is
+undone and the next slot is tried. This is safe because adding a task only
+adds load, so a broken partial schedule can never be repaired later.
+
+Done so far: plain backtracking (A2). Still to come: MRV + forward checking
+(A3) and least-cost ordering + branch-and-bound (A4).
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import time
 
-if TYPE_CHECKING:
-    # Only for type hints, so this file imports before Z1 and N1 are merged.
-    from src.model import Instance
-    from src.simulator import SimResult
+from src.model import Instance
+from src.simulator import SimResult, order_violations, simulate
 
 
 # Keys of the dict returned by solve_csp() (SRS 11.1.4).
@@ -41,7 +42,9 @@ def consistent(inst: Instance, assign: dict[int, int]) -> tuple[bool, SimResult]
     Returns:
         (ok, r): ok is True if consistent; r is the SimResult of simulate().
     """
-    raise NotImplementedError("consistent() is implemented in A2")
+    r = simulate(inst, assign)
+    ok = r.feasible and order_violations(inst, assign) == 0
+    return ok, r
 
 
 def solve_csp(
@@ -66,5 +69,63 @@ def solve_csp(
     Returns:
         A dict with exactly the keys in RESULT_KEYS.
         status == "complete" and assign is None means proven infeasible.
+
+    Raises:
+        NotImplementedError: if a switch is on that is not written yet.
     """
-    raise NotImplementedError("solve_csp() is implemented in A2 to A4")
+    if mrv or fc:
+        raise NotImplementedError("mrv and fc are added in A3; pass False")
+    if lcv or bnb:
+        raise NotImplementedError("lcv and bnb are added in A4; pass False")
+
+    start_time = time.perf_counter()
+    domains = [task.domain() for task in inst.tasks]
+    n = len(domains)
+    result = {
+        "assign": None,
+        "cost": float("inf"),
+        "status": "complete",
+        "runtime": 0.0,
+        "first_solution_s": None,
+        "nodes": 0,
+        "evals": 0,
+    }
+
+    def elapsed() -> float:
+        return time.perf_counter() - start_time
+
+    def check(assign: dict[int, int]) -> tuple[bool, SimResult]:
+        """Run consistent(), but only if there is time left."""
+        if elapsed() >= time_limit:
+            raise Timeout
+        result["evals"] += 1
+        return consistent(inst, assign)
+
+    def backtrack(assign: dict[int, int], cost: float) -> bool:
+        """Extend a consistent schedule. Return True to stop the search."""
+        result["nodes"] += 1
+        if len(assign) == n:
+            result["assign"] = assign.copy()
+            result["cost"] = cost
+            result["first_solution_s"] = elapsed()
+            return True
+
+        i = len(assign)  # next free task, in list order
+        for slot in domains[i]:
+            assign[i] = slot
+            ok, r = check(assign)
+            if ok and backtrack(assign, r.cost):
+                return True
+            del assign[i]
+        return False
+
+    try:
+        # The base load alone may already break a rule.
+        ok, r = check({})
+        if ok:
+            backtrack({}, r.cost)
+    except Timeout:
+        result["status"] = "timeout"
+
+    result["runtime"] = elapsed()
+    return result

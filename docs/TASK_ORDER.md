@@ -68,9 +68,9 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 | Task | Who | What | Waits for |
 | ---- | --- | ---- | --------- |
 | ✅ A1 | Ali | Create repo structure, `src/__init__.py`, `requirements.txt`, `.gitignore`; first commit on `main`; create `dev` and the branches `zoha`, `noor`, `ali`, `aisha`; `src/csp.py` stub | Nothing |
-| ⬜ Z1 | Zoha | `src/model.py`: `SLOTS`, `DT_H`, `Task`, `Battery`, `Instance` | A1 |
+| ✅ Z1 | Zoha | `src/model.py`: `SLOTS`, `DT_H`, `Task`, `Battery`, `Instance` | A1 |
 | ⬜ Z2 | Zoha | `data/house.json`, `timetable.json`, `tariff.json`, `appliances.json` | A1 |
-| ⬜ N1 | Noor | `src/simulator.py` stub: `SimResult` and function signatures | A1 |
+| ✅ N1 | Noor | `src/simulator.py` stub: `SimResult` and function signatures | A1 |
 | ✅ S1 | Aisha | `src/ga.py` stub and `CSV_COLUMNS` in `src/experiments.py` | A1 |
 
 **End of step:** all stubs merged into `dev`. Everyone pulls `dev`. From now on, everyone can `import` everyone else's module.
@@ -80,8 +80,8 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 | Task | Who | What | Waits for |
 | ---- | --- | ---- | --------- |
 | ⬜ Z3 | Zoha | Loader: `clock_to_slot()`, `solar_profile()`, `load_instance()`; appliances → tasks | Z1, Z2 |
-| ⬜ N2 | Noor | Full simulator: load profile, energy flow, cost, violations, precedence check | Z1, N1 |
-| ⬜ A2 | Ali | Plain backtracking, `consistent()`, timeout, statistics | A1, Z1, N1 |
+| ✅ N2 | Noor | Full simulator: load profile, energy flow, cost, violations, precedence check | Z1, N1 |
+| ✅ A2 | Ali | Plain backtracking, `consistent()`, timeout, statistics | A1, Z1, N1 |
 | ✅ S2 | Aisha | GA core: chromosome, fitness, selection, crossover, mutation, elitism, stopping | Z1, N1, S1 |
 
 **Integration point:** Ali and Aisha code against Noor's **stub** in this step. They test against the real simulator once N2 is merged (expected by the end of Day 1).
