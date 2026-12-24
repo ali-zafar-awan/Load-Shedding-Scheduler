@@ -103,7 +103,7 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 | ---- | --- | ---- | --------- |
 | ⬜ Z5 | Zoha | `tests/test_instance.py` | Z4 |
 | ⬜ N4 | Noor | `src/metrics.py` + `tests/test_metrics.py` (built on the agreed CSV columns, tested with a hand-made CSV) | S1 |
-| ⬜ A4 | Ali | Least-cost value ordering, branch-and-bound, speed-ups | A3 |
+| ✅ A4 | Ali | Least-cost value ordering, branch-and-bound, speed-ups | A3 |
 | ⬜ S4 | Aisha | `tests/test_ga_hc.py` | S3, Z4 |
 
 ### Step 5 — CSP Gate and First Integration (Day 3 Afternoon)
