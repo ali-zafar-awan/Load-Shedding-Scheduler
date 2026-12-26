@@ -69,7 +69,7 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 | ---- | --- | ---- | --------- |
 | ✅ A1 | Ali | Create repo structure, `src/__init__.py`, `requirements.txt`, `.gitignore`; first commit on `main`; create `dev` and the branches `zoha`, `noor`, `ali`, `aisha`; `src/csp.py` stub | Nothing |
 | ✅ Z1 | Zoha | `src/model.py`: `SLOTS`, `DT_H`, `Task`, `Battery`, `Instance` | A1 |
-| ⬜ Z2 | Zoha | `data/house.json`, `timetable.json`, `tariff.json`, `appliances.json` | A1 |
+| ✅ Z2 | Zoha | `data/house.json`, `timetable.json`, `tariff.json`, `appliances.json` | A1 |
 | ✅ N1 | Noor | `src/simulator.py` stub: `SimResult` and function signatures | A1 |
 | ✅ S1 | Aisha | `src/ga.py` stub and `CSV_COLUMNS` in `src/experiments.py` | A1 |
 
