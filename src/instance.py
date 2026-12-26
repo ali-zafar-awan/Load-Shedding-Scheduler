@@ -1,7 +1,20 @@
 import json
 import math
+import random
 
 from src.model import DT_H, SLOTS, Battery, Instance, Task
+
+POOL=[
+    {"name": "pump", "power_w": 750, "duration_min": 60, "usual": 7},
+    {"name": "iron", "power_w": 1000, "duration_min": 30, "usual": 8},
+    {"name": "ac", "power_w": 1200, "duration_min": 120, "runs": 2, "usual": 18},
+    {"name": "washer", "power_w": 500, "duration_min": 60, "usual": 10},
+    {"name": "microwave", "power_w": 1200, "duration_min": 30, "usual": 13},
+    {"name": "dispenser", "power_w": 500, "duration_min": 60, "usual": 12},
+    {"name": "ebike", "power_w": 300, "duration_min": 120, "usual": 22},
+    {"name": "laptop", "power_w": 65, "duration_min": 120, "usual": 20},
+    {"name": "tv", "power_w": 100, "duration_min": 120, "usual": 21},
+]
 
 
 def clock_to_slot(hhmm):
@@ -159,3 +172,85 @@ def load_instance(data_dir="data"):
     tasks, precedence=make_tasks(appliances)
 
     return Instance(tasks, base_w, solar_w, outage, price, house["grid_cap_w"], battery, precedence)
+
+
+def slot_to_clock(slot):
+    hours=slot//2
+
+    if slot%2==1:
+        return str(hours)+":30"
+    else:
+        return str(hours)+":00"
+
+
+def generate(n_appliances, seed, pressure="light", panel_kw=1.0):
+    rng=random.Random(seed)
+
+    appliances=[{"name": "fridge", "power_w": 150, "duration_min": 60, "essential": True, "duty_window_min": 120}]
+    pump_name=None
+
+    for i in range(n_appliances-1):
+        template=rng.choice(POOL)
+        name=template["name"]+str(i+1)
+        duration=template["duration_min"]
+        runs=template.get("runs", 1)
+
+        length=rng.randint(4, 20)
+        if length<duration//30*runs:
+            length=duration//30*runs
+
+        start=template["usual"]*2-length//2
+        if start<0:
+            start=0
+        if start>SLOTS-length:
+            start=SLOTS-length
+
+        appliance={"name": name, "power_w": template["power_w"], "duration_min": duration, "runs": runs}
+        appliance["window"]=[slot_to_clock(start), slot_to_clock(start+length)]
+
+        if template["name"]=="washer" and pump_name!=None:
+            appliance["after"]=pump_name
+
+        if template["name"]=="pump" and pump_name==None:
+            pump_name=name
+
+        appliances.append(appliance)
+
+    if pressure=="light":
+        count=3
+        length=2
+    elif pressure=="heavy":
+        count=4
+        length=4
+    else:
+        raise ValueError("pressure must be light or heavy")
+
+    outage=[False]*SLOTS
+    added=0
+    while added<count:
+        start=rng.randint(0, SLOTS-length)
+
+        free=True
+        for t in range(start, start+length):
+            if outage[t]:
+                free=False
+
+        if free:
+            for t in range(start, start+length):
+                outage[t]=True
+            added=added+1
+
+    price=[]
+    for t in range(SLOTS):
+        if t>=34 and t<42:
+            price.append(55)
+        else:
+            price.append(45)
+
+    base_w=[150]*SLOTS
+    solar_w=solar_profile(panel_kw)
+    battery=Battery(3600, 1.0, 0.5, 500, 1000, 0.85)
+
+    tasks, precedence=make_tasks(appliances)
+
+    return Instance(tasks, base_w, solar_w, outage, price, 5000, battery, precedence)
