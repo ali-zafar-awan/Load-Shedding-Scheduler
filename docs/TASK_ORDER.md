@@ -68,10 +68,10 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 | Task | Who | What | Waits for |
 | ---- | --- | ---- | --------- |
 | ✅ A1 | Ali | Create repo structure, `src/__init__.py`, `requirements.txt`, `.gitignore`; first commit on `main`; create `dev` and the branches `zoha`, `noor`, `ali`, `aisha`; `src/csp.py` stub | Nothing |
-| ⬜ Z1 | Zoha | `src/model.py`: `SLOTS`, `DT_H`, `Task`, `Battery`, `Instance` | A1 |
+| ✅ Z1 | Zoha | `src/model.py`: `SLOTS`, `DT_H`, `Task`, `Battery`, `Instance` | A1 |
 | ⬜ Z2 | Zoha | `data/house.json`, `timetable.json`, `tariff.json`, `appliances.json` | A1 |
-| ⬜ N1 | Noor | `src/simulator.py` stub: `SimResult` and function signatures | A1 |
-| ⬜ S1 | Aisha | `src/ga.py` stub and `CSV_COLUMNS` in `src/experiments.py` | A1 |
+| ✅ N1 | Noor | `src/simulator.py` stub: `SimResult` and function signatures | A1 |
+| ✅ S1 | Aisha | `src/ga.py` stub and `CSV_COLUMNS` in `src/experiments.py` | A1 |
 
 **End of step:** all stubs merged into `dev`. Everyone pulls `dev`. From now on, everyone can `import` everyone else's module.
 
@@ -80,9 +80,9 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 | Task | Who | What | Waits for |
 | ---- | --- | ---- | --------- |
 | ⬜ Z3 | Zoha | Loader: `clock_to_slot()`, `solar_profile()`, `load_instance()`; appliances → tasks | Z1, Z2 |
-| ⬜ N2 | Noor | Full simulator: load profile, energy flow, cost, violations, precedence check | Z1, N1 |
-| ⬜ A2 | Ali | Plain backtracking, `consistent()`, timeout, statistics | A1, Z1, N1 |
-| ⬜ S2 | Aisha | GA core: chromosome, fitness, selection, crossover, mutation, elitism, stopping | Z1, N1, S1 |
+| ✅ N2 | Noor | Full simulator: load profile, energy flow, cost, violations, precedence check | Z1, N1 |
+| ✅ A2 | Ali | Plain backtracking, `consistent()`, timeout, statistics | A1, Z1, N1 |
+| ✅ S2 | Aisha | GA core: chromosome, fitness, selection, crossover, mutation, elitism, stopping | Z1, N1, S1 |
 
 **Integration point:** Ali and Aisha code against Noor's **stub** in this step. They test against the real simulator once N2 is merged (expected by the end of Day 1).
 
@@ -91,9 +91,9 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 | Task | Who | What | Waits for |
 | ---- | --- | ---- | --------- |
 | ⬜ Z4 | Zoha | `generate(n, seed, pressure, panel_kw)`: seeded random houses | Z3 |
-| ⬜ N3 | Noor | `tests/test_simulator.py` incl. monotonicity. **GATE 1: simulator unit tests pass** | N2 |
-| ⬜ A3 | Ali | MRV with degree tie-break, and forward checking | A2, N2 |
-| ⬜ S3 | Aisha | `greedy_seeds()` and `src/hill_climb.py` | S2, N2 |
+| ✅ N3 | Noor | `tests/test_simulator.py` incl. monotonicity. **GATE 1: simulator unit tests pass** | N2 |
+| ✅ A3 | Ali | MRV with degree tie-break, and forward checking | A2, N2 |
+| ✅ S3 | Aisha | `greedy_seeds()` and `src/hill_climb.py` | S2, N2 |
 
 **Integration point:** after GATE 1, the simulator is the fixed judge. Any later change to it needs a yes from Noor and Ali, and marks dependent tasks 🔄.
 
@@ -102,8 +102,8 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 | Task | Who | What | Waits for |
 | ---- | --- | ---- | --------- |
 | ⬜ Z5 | Zoha | `tests/test_instance.py` | Z4 |
-| ⬜ N4 | Noor | `src/metrics.py` + `tests/test_metrics.py` (built on the agreed CSV columns, tested with a hand-made CSV) | S1 |
-| ⬜ A4 | Ali | Least-cost value ordering, branch-and-bound, speed-ups | A3 |
+| ✅N4 | Noor | `src/metrics.py` + `tests/test_metrics.py` (built on the agreed CSV columns, tested with a hand-made CSV) | S1 |
+| ✅ A4 | Ali | Least-cost value ordering, branch-and-bound, speed-ups | A3 |
 | ⬜ S4 | Aisha | `tests/test_ga_hc.py` | S3, Z4 |
 
 ### Step 5 — CSP Gate and First Integration (Day 3 Afternoon)
