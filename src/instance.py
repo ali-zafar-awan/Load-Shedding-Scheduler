@@ -175,12 +175,14 @@ def load_instance(data_dir="data"):
 
 
 def slot_to_clock(slot):
-    hours=slot//2
+    hours=str(slot//2)
+    if len(hours)==1:
+        hours="0"+hours
 
     if slot%2==1:
-        return str(hours)+":30"
+        return hours+":30"
     else:
-        return str(hours)+":00"
+        return hours+":00"
 
 
 def generate(n_appliances, seed, pressure="light", panel_kw=1.0):
