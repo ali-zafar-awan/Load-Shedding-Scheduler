@@ -79,7 +79,7 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 
 | Task | Who | What | Waits for |
 | ---- | --- | ---- | --------- |
-| ⬜ Z3 | Zoha | Loader: `clock_to_slot()`, `solar_profile()`, `load_instance()`; appliances → tasks | Z1, Z2 |
+| ✅ Z3 | Zoha | Loader: `clock_to_slot()`, `solar_profile()`, `load_instance()`; appliances → tasks | Z1, Z2 |
 | ✅ N2 | Noor | Full simulator: load profile, energy flow, cost, violations, precedence check | Z1, N1 |
 | ✅ A2 | Ali | Plain backtracking, `consistent()`, timeout, statistics | A1, Z1, N1 |
 | ✅ S2 | Aisha | GA core: chromosome, fitness, selection, crossover, mutation, elitism, stopping | Z1, N1, S1 |
