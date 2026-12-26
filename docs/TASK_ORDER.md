@@ -91,7 +91,7 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 | Task | Who | What | Waits for |
 | ---- | --- | ---- | --------- |
 | ⬜ Z4 | Zoha | `generate(n, seed, pressure, panel_kw)`: seeded random houses | Z3 |
-| ⬜ N3 | Noor | `tests/test_simulator.py` incl. monotonicity. **GATE 1: simulator unit tests pass** | N2 |
+| ✅ N3 | Noor | `tests/test_simulator.py` incl. monotonicity. **GATE 1: simulator unit tests pass** | N2 |
 | ✅ A3 | Ali | MRV with degree tie-break, and forward checking | A2, N2 |
 | ✅ S3 | Aisha | `greedy_seeds()` and `src/hill_climb.py` | S2, N2 |
 
