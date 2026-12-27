@@ -198,8 +198,12 @@ def generate(n_appliances, seed, pressure="light", panel_kw=1.0):
         runs=template.get("runs", 1)
 
         length=rng.randint(4, 20)
-        if length<duration//30*runs:
-            length=duration//30*runs
+        need=duration//30*runs
+        if runs>1:
+            # leave room to move the runs around the outages
+            need=need*2
+        if length<need:
+            length=need
 
         start=template["usual"]*2-length//2
         if start<0:

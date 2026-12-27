@@ -477,7 +477,7 @@ sequenceDiagram
 | -- | ----------- |
 | FR-GEN-01 | `generate(n_appliances, seed, pressure)` shall always include the fridge (essential). |
 | FR-GEN-02 | It shall draw the other appliances from the template pool: pump, iron, AC, washer, microwave, water dispenser, e-bike charger, laptop, TV. |
-| FR-GEN-03 | It shall give each drawn appliance a random window of 2 to 10 hours placed around its usual time of use. |
+| FR-GEN-03 | It shall give each drawn appliance a random window of 2 to 10 hours placed around its usual time of use. An appliance with several runs (AC) gets a window of at least twice its total run time (8 hours), so most houses stay solvable. |
 | FR-GEN-04 | It shall build the outage timetable from `pressure`: `"light"` = 3 × 1-hour outages, `"heavy"` = 4 × 2-hour outages (Implementation Guide §7.1; see OD-04). |
 | FR-GEN-05 | The same `seed` shall always give exactly the same instance, so every algorithm sees the same problem. |
 

@@ -79,6 +79,20 @@ def test_generator_content():
         assert len(names)==n
 
 
+def test_ac_window_has_room():
+    count=0
+    for seed in range(50):
+        inst=generate(10, seed)
+
+        for t in inst.tasks:
+            if t.appliance.startswith("ac"):
+                count=count+1
+                assert t.latest_end-t.earliest>=16
+                assert t.latest_end-t.earliest<=20
+
+    assert count>0
+
+
 def raises_value_error(appliances):
     try:
         make_tasks(appliances)
