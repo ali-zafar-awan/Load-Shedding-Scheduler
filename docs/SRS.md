@@ -900,6 +900,8 @@ Load-Shedding-Scheduler/
 │   ├── SRS.md                # this document
 │   ├── TASK_ORDER.md         # task order and dependencies
 │   └── GIT_GUIDE.md          # Git workflow
+├── report/                   # ★ report sections, one file per member        (all)
+│   └── csp.md                # CSP method, testing, ablation                   (Ali)
 ├── main.py                   # run one house, print + plot                     (Zoha)
 ├── requirements.txt          #                                                 (Ali)
 └── .gitignore                #                                                 (Ali)
@@ -1450,7 +1452,7 @@ Each decision has a default. If nobody objects by the "Decide by" step, the defa
 | OD-05 | Extra files not in the guide's layout (`src/__init__.py`, `metrics.py`, `ablation.py`, split test files) | Use them, so no two people edit the same file | All | Step 1 |
 | OD-06 | Whose house is the "real house" | Decide in the Step 1 meeting | Zoha | Step 1 |
 | OD-07 | GA repair step | Skip unless the GA is ahead of schedule in Step 6 | Aisha | Step 6 |
-| OD-08 | Report and slide format (Word, Google Docs, LaTeX) and whether they go in the repo | Shared online document; final PDF added to `docs/` in Step 10 | Zoha | Step 1 |
+| OD-08 | Report and slide format (Word, Google Docs, LaTeX) and whether they go in the repo | Shared online document; sections and final PDF go in `report/`, PDF added in Step 10 | Zoha | Step 1 |
 | OD-09 | Which Could Have (if any) | None until GATE 3; then Simulated Annealing first | All | Step 8 |
 | OD-10 | Python version | 3.11 or newer; same minor version for all four | Ali | Step 1 |
 | OD-11 | Missing house values: `soc0`, `max_charge_w`, `base_w` | Zoha proposes values in the Step 1 meeting | Zoha | Step 1 |
