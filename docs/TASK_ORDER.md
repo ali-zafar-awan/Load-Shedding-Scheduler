@@ -139,7 +139,7 @@ The project lasts **at most 7 days**. Write the real dates here: Day 1 = `____`,
 | ⬜ N6 | Noor | NumPy speed-up of the simulator + regression test (Should Have) | N3, A6 |
 | ⬜ A7 | Ali | `src/ablation.py` (five CSP variants) + smoke run | A5, Z4 |
 | ⬜ S6 | Aisha | GA tuning on 5 separate tuning instances; fix parameters | A6 |
-| ⬜ S7 | Aisha | `src/plots.py` (four plots) using the smoke-run CSV | S5, N4 |
+| ✅ S7 | Aisha | `src/plots.py` (four plots) using the smoke-run CSV | S5, N4 |
 
 > **N6 deadline:** if N6 is not merged by **Day 4, 6 pm**, the team skips it. The sweep then runs on the plain simulator. Do not hold up Step 7.
 
