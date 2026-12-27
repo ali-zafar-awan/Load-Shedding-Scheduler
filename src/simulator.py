@@ -46,47 +46,70 @@ def simulate(inst: Instance, assign: dict[int, int]) -> SimResult:
     """
     bat = inst.battery
     load = load_profile(inst, assign)
+
+    # Local variables are faster than attribute lookups inside the loop.
+    capacity = bat.capacity_wh
+    inverter_w = bat.inverter_w
+    max_charge_w = bat.max_charge_w
+    grid_cap_w = inst.grid_cap_w
     eta = bat.eff ** 0.5  # one-way efficiency
-    energy = bat.soc0 * bat.capacity_wh
-    energy_min = bat.soc_min * bat.capacity_wh
+    stored_per_w = DT_H * eta  # Wh stored per W of charging power
+    drawn_per_w = DT_H / eta  # Wh taken from the battery per W supplied
+    energy = bat.soc0 * capacity
+    energy_min = bat.soc_min * capacity
 
     cost = unserved_wh = over_inverter_w = over_grid_w = 0.0
     violated_slots = 0
     soc = []
+    record_soc = soc.append
 
-    for t in range(SLOTS):
-        net = load[t] - inst.solar_w[t]  # positive: solar is not enough
-        surplus = max(-net, 0.0)
-        # charging power (W) that would fill the battery in this slot
-        room_w = max(bat.capacity_wh - energy, 0.0) / (eta * DT_H)
-        from_solar = min(surplus, bat.max_charge_w, room_w)
-        bad = False
+    for watts, solar, outage, price in zip(
+            load, inst.solar_w, inst.outage, inst.price):
+        net = watts - solar  # positive: solar is not enough
 
-        if inst.outage[t]:
-            if load[t] > bat.inverter_w:
-                over_inverter_w += load[t] - bat.inverter_w
-                bad = True
+        if outage:
+            bad = watts > inverter_w
+            if bad:
+                over_inverter_w += watts - inverter_w
             if net > 0:
-                needed = net * DT_H / eta
-                available = max(energy - energy_min, 0.0)
-                used = min(needed, available)
-                energy -= used
-                if needed - available > 1e-9:
-                    unserved_wh += (needed - used) * eta
-                    bad = True
-            else:
-                energy += from_solar * DT_H * eta
+                needed = net * drawn_per_w
+                available = energy - energy_min
+                if needed <= available:
+                    energy -= needed
+                else:
+                    if available < 0:
+                        available = 0.0
+                    energy -= available
+                    if needed - available > 1e-9:
+                        unserved_wh += (needed - available) * eta
+                        bad = True
+            elif net < 0 and energy < capacity:
+                charge = -net
+                if charge > max_charge_w:
+                    charge = max_charge_w
+                energy += charge * stored_per_w
+                if energy > capacity:
+                    energy = capacity
         else:
-            if load[t] > inst.grid_cap_w:
-                over_grid_w += load[t] - inst.grid_cap_w
-                bad = True
-            from_grid = min(bat.max_charge_w - from_solar, room_w - from_solar)
-            energy += (from_solar + from_grid) * DT_H * eta
-            grid_w = max(net, 0.0) + from_grid
-            cost += grid_w * DT_H / 1000 * inst.price[t]
+            bad = watts > grid_cap_w
+            if bad:
+                over_grid_w += watts - grid_cap_w
+            grid_w = net if net > 0 else 0.0
+            if energy < capacity:
+                # solar charges first, the grid tops up the rest
+                charge = (capacity - energy) / stored_per_w
+                if charge > max_charge_w:
+                    charge = max_charge_w
+                energy += charge * stored_per_w
+                if net < 0:
+                    charge += net
+                if charge > 0:
+                    grid_w += charge
+            cost += grid_w * DT_H / 1000 * price
 
-        violated_slots += bad
-        soc.append(energy / bat.capacity_wh)
+        if bad:
+            violated_slots += 1
+        record_soc(energy / capacity)
 
     return SimResult(cost, unserved_wh, over_inverter_w, over_grid_w,
                      violated_slots, soc, load)

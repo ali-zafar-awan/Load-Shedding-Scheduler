@@ -90,7 +90,7 @@ This file shows **who does what, in which order, and who is waiting for whom**. 
 | Task | Who | What | Waits for |
 | ---- | --- | ---- | --------- |
 | ✅ A5 | Ali | `tests/test_csp.py` with brute-force check. **GATE 2: CSP matches brute force for n ≤ 5** | A4, Z4, N3 |
-| ⬜ N5 | Noor | `tests/test_integration.py`: all three solvers on one instance, re-simulated | A4, S3, Z4, N3 |
+| ✅ N5 | Noor | `tests/test_integration.py`: all three solvers on one instance, re-simulated | A4, S3, Z4, N3 |
 | ✅ Z6 | Zoha | `main.py`: run one house, print schedule, `plot_example_day()` | Z3, A4, S3, N3 |
 | ✅ S5 | Aisha | `src/experiments.py` harness + smoke run | Z4, A4, S3 |
 
@@ -115,7 +115,7 @@ This file shows **who does what, in which order, and who is waiting for whom**. 
 | Task | Who | What | Waits for |
 | ---- | --- | ---- | --------- |
 | ⬜ Z7 | Zoha | Real house values in `data/*.json` (wattages, timetable, DISCO rates) | Z6 |
-| ⬜ N6 | Noor | NumPy speed-up of the simulator + regression test (Should Have) | N3, A6 |
+| ✅ N6 | Noor | NumPy speed-up of the simulator + regression test (Should Have) | N3, A6 |
 | ⬜ A7 | Ali | `src/ablation.py` (five CSP variants) + smoke run | A5, Z4 |
 | ⬜ S6 | Aisha | GA tuning on 5 separate tuning instances; fix parameters | A6 |
 | ✅ S7 | Aisha | `src/plots.py` (four plots) using the smoke-run CSV | S5, N4 |
