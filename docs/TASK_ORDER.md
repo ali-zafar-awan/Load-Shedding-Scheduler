@@ -116,7 +116,7 @@ This file shows **who does what, in which order, and who is waiting for whom**. 
 | ---- | --- | ---- | --------- |
 | ⬜ Z7 | Zoha | Real house values in `data/*.json` (wattages, timetable, DISCO rates) | Z6 |
 | ✅ N6 | Noor | NumPy speed-up of the simulator + regression test (Should Have) | N3, A6 |
-| ⬜ A7 | Ali | `src/ablation.py` (five CSP variants) + smoke run | A5, Z4 |
+| ✅ A7 | Ali | `src/ablation.py` (five CSP variants) + smoke run | A5, Z4 |
 | ⬜ S6 | Aisha | GA tuning on 5 separate tuning instances; fix parameters | A6 |
 | ✅ S7 | Aisha | `src/plots.py` (four plots) using the smoke-run CSV | S5, N4 |
 
