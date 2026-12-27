@@ -140,7 +140,7 @@ Start both long runs on **one machine** (the same machine for all runs). While t
 | ⬜ S9 | Aisha | Final figures from real CSVs; comparison and crossover point | S7, S8, A8 |
 | ⬜ N8 | Noor | Result tables → `results/summary.csv` | N4, S8, A8 |
 | ⬜ Z9 | Zoha | Example day on the real house → `results/figures/example_day.png` | Z7, N6, S6 |
-| ⬜ A9 | Ali | Report: CSP methodology, testing, ablation, search trace | A5, A8 |
+| ✅ A9 | Ali | Report: CSP methodology, testing, ablation, search trace | A5, A8 |
 
 ### Step 9 — Final Sections and Final Regression
 
