@@ -104,7 +104,7 @@ This file shows **who does what, in which order, and who is waiting for whom**. 
 
 | Task | Who | What | Waits for |
 | ---- | --- | ---- | --------- |
-| ⬜ A6 | Ali | Halfway integration check: all work merged into `dev`, `python -m pytest` green on a fresh clone of `dev`, `main.py` runs all three algorithms, harness smoke CSV correct; interfaces frozen | All tasks in Steps 1–5 |
+| ✅ A6 | Ali | Halfway integration check: all work merged into `dev`, `python -m pytest` green on a fresh clone of `dev`, `main.py` runs all three algorithms, harness smoke CSV correct; interfaces frozen | All tasks in Steps 1–5 |
 
 **If the halfway mark is missed:** use the cut list in [SRS §11.4](SRS.md#114-halfway-mark). Do not start Step 6 with broken tests.
 
