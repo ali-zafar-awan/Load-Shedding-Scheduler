@@ -10,7 +10,7 @@
 | Group | Group 16 (BSCS) |
 | Document version | 1.0 (draft for team review) |
 | Last updated | 17 December 2026 |
-| Project length | At most 7 days (Day 1 to Day 7) |
+| Project length | At most 7 days |
 
 ### Group Members
 
@@ -31,7 +31,7 @@
 | Implementation Guide (PDF): *Load-Shedding-Aware Solar UPS Appliance Scheduler — Implementation Guide.pdf* | The model, reference code, experiments and report plan |
 | Equal Work Distribution (PDF): *AI_Project_Equal_Work_Distribution.pdf* | The four member parts and their files |
 
-> **Source of truth.** The three PDFs above are the source of truth. They are not stored in this repo; every member should have a copy. When this SRS says **"proposed"**, the item is not in the PDFs. The team must confirm it on Day 1 (see [Section 15: Open Decisions](#15-open-decisions)).
+> **Source of truth.** The three PDFs above are the source of truth. They are not stored in this repo; every member should have a copy. When this SRS says **"proposed"**, the item is not in the PDFs. The team must confirm it in Step 1 of the [Task Order](TASK_ORDER.md) (see [Section 15: Open Decisions](#15-open-decisions)).
 
 ---
 
@@ -215,7 +215,7 @@ The system is a **command-line** program.
 3. **Run the tests:**
    - Run `python -m pytest` from the project root.
 
-> The `--algo` flag, `python -m` style commands and `results/figures/` folder are **proposed**. They are part of the Day 1 interface agreement in [Section 11.1](#111-interfaces-to-agree-on-day-1).
+> The `--algo` flag, `python -m` style commands and `results/figures/` folder are **proposed**. They are part of the interface agreement in [Section 11.1](#111-interfaces-to-agree-first).
 
 ---
 
@@ -352,7 +352,7 @@ flowchart LR
 ]
 ```
 
-`house.json`: **proposed** keys. Values marked *agree* are not given in the PDFs. Zoha fixes them on Day 1 (OD-11).
+`house.json`: **proposed** keys. Values marked *agree* are not given in the PDFs. Zoha fixes them in Step 1 (OD-11).
 
 | Key | Meaning | Example value |
 | --- | ------- | ------------- |
@@ -385,7 +385,7 @@ Task names follow the guide: `"ac#1"`, `"ac#2"`, `"fridge@14"`.
 | ------ | ------ | ----------- |
 | Schedule | `dict[int, int]`: `{task_index: start_slot}` | All solvers |
 | Simulation result | `SimResult(cost, unserved_wh, over_inverter_w, over_grid_w, violated_slots, soc, load)` with `.feasible` | `simulator.py` |
-| Solver result | `dict` with the keys in [Section 11.1](#111-interfaces-to-agree-on-day-1) | `csp.py`, `ga.py`, `hill_climb.py` |
+| Solver result | `dict` with the keys in [Section 11.1](#111-interfaces-to-agree-first) | `csp.py`, `ga.py`, `hill_climb.py` |
 | Printed schedule | Table: task, appliance, start time, end time, power; then total cost (Rs) and violations | `main.py` |
 | Run log | `results/runs.csv`, one row per run | `experiments.py` |
 | Ablation log | `results/ablation.csv` (**proposed** name) | `ablation.py` |
@@ -789,7 +789,7 @@ run_hill_climb(inst):
 | Outage pressure | Light (3 × 1 h) and heavy (4 × 2 h) |
 | Solar | 1 kW panel vs no panel (see OD-03) |
 
-**Run-time budget:** 140 instances × 21 runs = 2,940 runs. At 20 s each, the worst case is about 16 hours on one core, or about 4 hours on 4 cores with `multiprocessing.Pool`. Start the full sweep on Day 4 evening.
+**Run-time budget:** 140 instances × 21 runs = 2,940 runs. At 20 s each, the worst case is about 16 hours on one core, or about 4 hours on 4 cores with `multiprocessing.Pool`. Start the full sweep in the evening so it can run overnight.
 
 **Fairness rules (Implementation Guide §7.6):**
 
@@ -921,7 +921,7 @@ Load-Shedding-Scheduler/
 | `plots.py` | `plot_runtime()`, `plot_feasibility()`, `plot_gap()`, `plot_ablation()`, `main()` |
 | `main.py` | `plot_example_day()`, `main()` |
 
-Full signatures are in [Section 11.1](#111-interfaces-to-agree-on-day-1).
+Full signatures are in [Section 11.1](#111-interfaces-to-agree-first).
 
 ### 9.5 Naming Conventions
 
@@ -1018,9 +1018,9 @@ Items in brackets are **small additions** so every member has coding and testing
 | Report assembly | Zoha | Puts all sections together in the Implementation Guide §8.3 structure |
 | Final submission | Ali | Uploads the final submission |
 
-### 11.1 Interfaces to Agree on Day 1
+### 11.1 Interfaces to Agree First
 
-All four members agree on everything in this section in a short meeting on **Day 1 morning**, before writing code. After the [Halfway Mark](#114-halfway-mark), changes need all four to agree.
+All four members agree on everything in this section in a short meeting **before writing code**. After the [Halfway Mark](#114-halfway-mark), changes need all four to agree.
 
 #### 11.1.1 Constants and data classes (`src/model.py`, owner: Zoha)
 
@@ -1185,79 +1185,79 @@ flowchart LR
 
 ### 11.2 Individual Task Lists
 
-The project lasts **at most 7 days**, so the **Week** column is replaced by **Day** (AM = morning, PM = afternoon/evening). Task IDs use a unique one-letter prefix per member: `Z` = Zoha, `N` = Noor, `A` = Ali, `S` = Aisha (A is already Ali, so Aisha uses S). Example: `A3` is Ali's third task. The same IDs are used in [TASK_ORDER.md](TASK_ORDER.md).
+Task IDs use a unique one-letter prefix per member: `Z` = Zoha, `N` = Noor, `A` = Ali, `S` = Aisha (A is already Ali, so Aisha uses S). Example: `A3` is Ali's third task. The same IDs are used in [TASK_ORDER.md](TASK_ORDER.md).
 
 #### 11.2.1 Zoha Sohail
 
 Area 1: Problem Model & Input Data. Branch: `zoha`.
 
-| Task ID | Task Description | Expected Deliverable | Est. Duration | Day |
-| ------- | ---------------- | -------------------- | ------------- | --- |
-| Z1 | Write `src/model.py`: `SLOTS`, `DT_H`, `Task` (with `domain()`), `Battery`, `Instance`, exactly as in 11.1.1 | `model.py` merged to `dev` | 1 h | Day 1 AM |
-| Z2 | Create `data/house.json`, `timetable.json`, `tariff.json`, `appliances.json` with the guide's example values; fix the missing house values (OD-11) | Four JSON files | 1.5 h | Day 1 AM |
-| Z3 | Write the loader in `src/instance.py`: `clock_to_slot()`, `solar_profile()`, `load_instance()`; expand appliances into tasks (fridge → 12 tasks, AC runs + order, washer after pump); clear errors for bad input | `load_instance("data")` returns a valid `Instance` | 4 h | Day 1 PM |
-| Z4 | Write `generate(n_appliances, seed, pressure, panel_kw)`: fridge always included, template pool, random 2–10 h windows, light/heavy timetables, fixed seed | `generate()` + 5 example instances printed and checked by hand | 4 h | Day 2 |
-| Z5 | Write `tests/test_instance.py` (TC-INS-01 to 08, TC-EDGE-01) | Passing tests | 2 h | Day 3 AM |
-| Z6 | Write `main.py`: `--algo csp/ga/hc`, print schedule as clock times with cost and violations; `plot_example_day()` (stacked loads, outage bands, solar, SOC) | `python main.py --algo csp` works and shows the figure | 4 h | Day 3 PM |
-| Z7 | Real house data: replace placeholders with one member's real appliance wattages, outage timetable and current DISCO TOU rates; note the sources | Updated `data/*.json` | 2 h | Day 4 |
-| Z8 | Draft report: project overview, problem statement, input/data explanation | Report section draft | 3 h | Day 5 AM |
-| Z9 | Example day: run all three algorithms on the real house; save `results/figures/example_day.png`; write 5 lines on what it shows | Figure + notes | 2 h | Day 5 PM |
-| Z10 | Demo plan: exact steps for the live demo with `main.py`, a backup screenshot, and a test run on a teammate's laptop | Demo steps in slide notes, tested twice | 2 h | Day 6 AM |
-| Z11 | Assemble the full report in the Implementation Guide §8.3 structure; fix headings, figure numbers and references | Full report draft | 3 h | Day 6 PM |
-| Z12 | Slides for introduction, problem and model; run the live demo; full team rehearsal; viva practice | Slides + rehearsal | 4 h | Day 7 |
+| Task ID | Task Description | Expected Deliverable | Est. Duration |
+| ------- | ---------------- | -------------------- | ------------- |
+| Z1 | Write `src/model.py`: `SLOTS`, `DT_H`, `Task` (with `domain()`), `Battery`, `Instance`, exactly as in 11.1.1 | `model.py` merged to `dev` | 1 h |
+| Z2 | Create `data/house.json`, `timetable.json`, `tariff.json`, `appliances.json` with the guide's example values; fix the missing house values (OD-11) | Four JSON files | 1.5 h |
+| Z3 | Write the loader in `src/instance.py`: `clock_to_slot()`, `solar_profile()`, `load_instance()`; expand appliances into tasks (fridge → 12 tasks, AC runs + order, washer after pump); clear errors for bad input | `load_instance("data")` returns a valid `Instance` | 4 h |
+| Z4 | Write `generate(n_appliances, seed, pressure, panel_kw)`: fridge always included, template pool, random 2–10 h windows, light/heavy timetables, fixed seed | `generate()` + 5 example instances printed and checked by hand | 4 h |
+| Z5 | Write `tests/test_instance.py` (TC-INS-01 to 08, TC-EDGE-01) | Passing tests | 2 h |
+| Z6 | Write `main.py`: `--algo csp/ga/hc`, print schedule as clock times with cost and violations; `plot_example_day()` (stacked loads, outage bands, solar, SOC) | `python main.py --algo csp` works and shows the figure | 4 h |
+| Z7 | Real house data: replace placeholders with one member's real appliance wattages, outage timetable and current DISCO TOU rates; note the sources | Updated `data/*.json` | 2 h |
+| Z8 | Draft report: project overview, problem statement, input/data explanation | Report section draft | 3 h |
+| Z9 | Example day: run all three algorithms on the real house; save `results/figures/example_day.png`; write 5 lines on what it shows | Figure + notes | 2 h |
+| Z10 | Demo plan: exact steps for the live demo with `main.py`, a backup screenshot, and a test run on a teammate's laptop | Demo steps in slide notes, tested twice | 2 h |
+| Z11 | Assemble the full report in the Implementation Guide §8.3 structure; fix headings, figure numbers and references | Full report draft | 3 h |
+| Z12 | Slides for introduction, problem and model; run the live demo; full team rehearsal; viva practice | Slides + rehearsal | 4 h |
 
 #### 11.2.2 Noor Fatima
 
 Area 2: Shared Simulator. Branch: `noor`.
 
-| Task ID | Task Description | Expected Deliverable | Est. Duration | Day |
-| ------- | ---------------- | -------------------- | ------------- | --- |
-| N1 | Write the `src/simulator.py` stub: `SimResult` (with `feasible`) and signatures of `load_profile`, `simulate`, `order_violations`, `total_violations` with docstrings | Stub merged to `dev` | 1 h | Day 1 AM |
-| N2 | Implement the simulator: load profile; per-slot energy flow (FR-SIM-02 to 05); cost; unserved Wh, over-inverter W, over-grid W, violated slots; SOC and load arrays; precedence check; works on partial schedules | Working `simulate()` | 4 h | Day 1 PM |
-| N3 | Write `tests/test_simulator.py` (TC-SIM-01 to 08, TC-EDGE-02 to 04), including monotonicity on random partial schedules. **GATE 1** | All simulator tests pass | 3 h | Day 2 |
-| N4 | Write `src/metrics.py` (FR-MET-01 to 07) and `tests/test_metrics.py` using a small hand-made CSV (TC-EXP-02) | Metric functions + passing tests | 3 h | Day 3 AM |
-| N5 | Write `tests/test_integration.py` (TC-INT-01, TC-INT-02): all three solvers on one seeded instance; re-simulate each result | Passing integration test | 3 h | Day 3 PM |
-| N6 | Speed up the simulator with NumPy (SH-02); regression test: old vs new on 200 random schedules, tolerance 1e-6 | Faster simulator + regression test | 3 h | Day 4 |
-| N7 | Draft report: simulator logic, battery policy, the two monotone properties, evaluation metrics | Report section draft | 3 h | Day 5 AM |
-| N8 | Build result tables from `runs.csv` and `ablation.csv` with `metrics.py` | `results/summary.csv` + report tables | 2.5 h | Day 5 PM |
-| N9 | Final regression on `dev`: all tests, `main.py`, re-run 3 random sweep rows and confirm the same numbers (TC-SYS-03, TC-SYS-04) | Check results posted in the group chat before the release | 2.5 h | Day 6 AM |
-| N10 | Slides for simulator and metrics; check every number in the report and slides against the CSV files; rehearsal; viva practice | Slides + checked numbers | 4 h | Day 7 |
+| Task ID | Task Description | Expected Deliverable | Est. Duration |
+| ------- | ---------------- | -------------------- | ------------- |
+| N1 | Write the `src/simulator.py` stub: `SimResult` (with `feasible`) and signatures of `load_profile`, `simulate`, `order_violations`, `total_violations` with docstrings | Stub merged to `dev` | 1 h |
+| N2 | Implement the simulator: load profile; per-slot energy flow (FR-SIM-02 to 05); cost; unserved Wh, over-inverter W, over-grid W, violated slots; SOC and load arrays; precedence check; works on partial schedules | Working `simulate()` | 4 h |
+| N3 | Write `tests/test_simulator.py` (TC-SIM-01 to 08, TC-EDGE-02 to 04), including monotonicity on random partial schedules. **GATE 1** | All simulator tests pass | 3 h |
+| N4 | Write `src/metrics.py` (FR-MET-01 to 07) and `tests/test_metrics.py` using a small hand-made CSV (TC-EXP-02) | Metric functions + passing tests | 3 h |
+| N5 | Write `tests/test_integration.py` (TC-INT-01, TC-INT-02): all three solvers on one seeded instance; re-simulate each result | Passing integration test | 3 h |
+| N6 | Speed up the simulator with NumPy (SH-02); regression test: old vs new on 200 random schedules, tolerance 1e-6 | Faster simulator + regression test | 3 h |
+| N7 | Draft report: simulator logic, battery policy, the two monotone properties, evaluation metrics | Report section draft | 3 h |
+| N8 | Build result tables from `runs.csv` and `ablation.csv` with `metrics.py` | `results/summary.csv` + report tables | 2.5 h |
+| N9 | Final regression on `dev`: all tests, `main.py`, re-run 3 random sweep rows and confirm the same numbers (TC-SYS-03, TC-SYS-04) | Check results posted in the group chat before the release | 2.5 h |
+| N10 | Slides for simulator and metrics; check every number in the report and slides against the CSV files; rehearsal; viva practice | Slides + checked numbers | 4 h |
 
 #### 11.2.3 Ali Zafar Awan
 
 Area 3: CSP Algorithm, and Integration Lead. Branch: `ali`.
 
-| Task ID | Task Description | Expected Deliverable | Est. Duration | Day |
-| ------- | ---------------- | -------------------- | ------------- | --- |
-| A1 | Repo setup: folders, `src/__init__.py`, `requirements.txt`, `.gitignore`, `docs/`, first commit on `main`, create `dev` and the branches `zoha`, `noor`, `ali`, `aisha`; `src/csp.py` stub with `solve_csp` signature and result keys | Everyone can clone and branch from `dev` | 1.5 h | Day 1 AM |
-| A2 | Plain backtracking: `consistent()`, `solve_csp()` with all switches off, `Timeout`, `nodes`/`evals`/`first_solution_s`, status and result dict | Plain backtracking runs on a hand-made 3-task instance | 3 h | Day 1 PM |
-| A3 | Add MRV with degree tie-break (`mrv`) and forward checking (`fc`) | Both switches work alone and together | 4 h | Day 2 |
-| A4 | Add least-cost value ordering (`lcv`) and branch-and-bound (`bnb`); speed-ups SH-01 | All four switches; faster solver | 4 h | Day 3 AM |
-| A5 | Write `tests/test_csp.py`: brute-force check for n ≤ 5, infeasible case, timeout, switch combinations (TC-CSP-01 to 06). **GATE 2** | Passing CSP tests | 3 h | Day 3 PM |
-| A6 | **Halfway integration check** on `dev` (Section 11.4); check that the status icons in TASK_ORDER.md match what is merged in `dev` (each member updates their own icons) | Halfway checklist ticked | 1.5 h | End of Day 3 |
-| A7 | Write `src/ablation.py`: the five variants on n = 4 to 12 with the same instances; smoke run on n = 4 (TC-EXP-03) | Ablation script | 2.5 h | Day 4 |
-| A8 | Run the full ablation; commit `results/ablation.csv` | `ablation.csv` | 2 h hands-on (+ run time) | Day 4 night – Day 5 AM |
-| A9 | Report: CSP methodology, brute-force testing, ablation table and discussion, search trace for a 5-appliance instance (Implementation Guide §4.4) | Report section | 4 h | Day 5 PM |
-| A10 | **Release:** release checklist; all four say OK; merge `dev` into `main`; tag `v1.0` | Tagged `main` | 1.5 h | Day 6 PM |
-| A11 | Slides for CSP and ablation; rehearsal; viva practice; final submission upload | Slides + submission | 4 h | Day 7 |
+| Task ID | Task Description | Expected Deliverable | Est. Duration |
+| ------- | ---------------- | -------------------- | ------------- |
+| A1 | Repo setup: folders, `src/__init__.py`, `requirements.txt`, `.gitignore`, `docs/`, first commit on `main`, create `dev` and the branches `zoha`, `noor`, `ali`, `aisha`; `src/csp.py` stub with `solve_csp` signature and result keys | Everyone can clone and branch from `dev` | 1.5 h |
+| A2 | Plain backtracking: `consistent()`, `solve_csp()` with all switches off, `Timeout`, `nodes`/`evals`/`first_solution_s`, status and result dict | Plain backtracking runs on a hand-made 3-task instance | 3 h |
+| A3 | Add MRV with degree tie-break (`mrv`) and forward checking (`fc`) | Both switches work alone and together | 4 h |
+| A4 | Add least-cost value ordering (`lcv`) and branch-and-bound (`bnb`); speed-ups SH-01 | All four switches; faster solver | 4 h |
+| A5 | Write `tests/test_csp.py`: brute-force check for n ≤ 5, infeasible case, timeout, switch combinations (TC-CSP-01 to 06). **GATE 2** | Passing CSP tests | 3 h |
+| A6 | **Halfway integration check** on `dev` (Section 11.4); check that the status icons in TASK_ORDER.md match what is merged in `dev` (each member updates their own icons) | Halfway checklist ticked | 1.5 h |
+| A7 | Write `src/ablation.py`: the five variants on n = 4 to 12 with the same instances; smoke run on n = 4 (TC-EXP-03) | Ablation script | 2.5 h |
+| A8 | Run the full ablation; commit `results/ablation.csv` | `ablation.csv` | 2 h hands-on (+ run time) |
+| A9 | Report: CSP methodology, brute-force testing, ablation table and discussion, search trace for a 5-appliance instance (Implementation Guide §4.4) | Report section | 4 h |
+| A10 | **Release:** release checklist; all four say OK; merge `dev` into `main`; tag `v1.0` | Tagged `main` | 1.5 h |
+| A11 | Slides for CSP and ablation; rehearsal; viva practice; final submission upload | Slides + submission | 4 h |
 
 #### 11.2.4 Aisha Atif
 
 Area 4: GA, Hill Climbing & Comparison. Branch: `aisha`.
 
-| Task ID | Task Description | Expected Deliverable | Est. Duration | Day |
-| ------- | ---------------- | -------------------- | ------------- | --- |
-| S1 | Write stubs: `src/ga.py` (`LAMBDA`, `penalty`, `evaluate`, `run_ga` signatures) and `CSV_COLUMNS` in `src/experiments.py` | Stubs merged to `dev` | 1 h | Day 1 AM |
-| S2 | GA core: chromosome, fitness, penalty, tournament (k = 3), uniform crossover (0.9), mutation (1/n, 70/30), elitism (2), stopping rules, result dict | `run_ga()` runs | 4 h | Day 1 PM |
-| S3 | `greedy_seeds()` (two seeds) and `src/hill_climb.py` with neighbourhood, first improvement and random restarts | Both work on a small instance | 4 h | Day 2 |
-| S4 | Write `tests/test_ga_hc.py` (TC-GA-01 to 05, TC-HC-01 to 02) | Passing tests | 2.5 h | Day 3 AM |
-| S5 | Write `src/experiments.py`: grid, seeds, same budget, `multiprocessing.Pool`, row-by-row CSV; smoke run (n = 4 and 6, 2 instances, 5 s budget) (TC-EXP-01) | Harness + smoke CSV | 4 h | Day 3 PM |
-| S6 | GA tuning on 5 tuning instances: population {30, 60, 120}, mutation {0.5/n, 1/n, 2/n}, λ {100, 1000, 10000}; fix the best values | Tuned parameters + tuning table | 3 h | Day 4 |
-| S7 | Write `src/plots.py` for FR-PLOT-01 to 04, using the smoke-run CSV | Four plot functions | 3 h | Day 4 |
-| S8 | Run the full sweep; commit `results/runs.csv` (TC-SYS-01). **GATE 3** | `runs.csv` | 1 h hands-on (+ run time) | Day 4 night – Day 5 AM |
-| S9 | Final figures from the real CSV files; comparison analysis: crossover point, hypotheses confirmed or rejected | `results/figures/*.png` + analysis notes | 3 h | Day 5 PM |
-| S10 | Report: GA, Hill Climbing and algorithm comparison (using Noor's tables) | Report sections | 4 h | Day 6 AM |
-| S11 | Slides for GA, Hill Climbing and comparison; rehearsal; viva practice | Slides | 4 h | Day 7 |
+| Task ID | Task Description | Expected Deliverable | Est. Duration |
+| ------- | ---------------- | -------------------- | ------------- |
+| S1 | Write stubs: `src/ga.py` (`LAMBDA`, `penalty`, `evaluate`, `run_ga` signatures) and `CSV_COLUMNS` in `src/experiments.py` | Stubs merged to `dev` | 1 h |
+| S2 | GA core: chromosome, fitness, penalty, tournament (k = 3), uniform crossover (0.9), mutation (1/n, 70/30), elitism (2), stopping rules, result dict | `run_ga()` runs | 4 h |
+| S3 | `greedy_seeds()` (two seeds) and `src/hill_climb.py` with neighbourhood, first improvement and random restarts | Both work on a small instance | 4 h |
+| S4 | Write `tests/test_ga_hc.py` (TC-GA-01 to 05, TC-HC-01 to 02) | Passing tests | 2.5 h |
+| S5 | Write `src/experiments.py`: grid, seeds, same budget, `multiprocessing.Pool`, row-by-row CSV; smoke run (n = 4 and 6, 2 instances, 5 s budget) (TC-EXP-01) | Harness + smoke CSV | 4 h |
+| S6 | GA tuning on 5 tuning instances: population {30, 60, 120}, mutation {0.5/n, 1/n, 2/n}, λ {100, 1000, 10000}; fix the best values | Tuned parameters + tuning table | 3 h |
+| S7 | Write `src/plots.py` for FR-PLOT-01 to 04, using the smoke-run CSV | Four plot functions | 3 h |
+| S8 | Run the full sweep; commit `results/runs.csv` (TC-SYS-01). **GATE 3** | `runs.csv` | 1 h hands-on (+ run time) |
+| S9 | Final figures from the real CSV files; comparison analysis: crossover point, hypotheses confirmed or rejected | `results/figures/*.png` + analysis notes | 3 h |
+| S10 | Report: GA, Hill Climbing and algorithm comparison (using Noor's tables) | Report sections | 4 h |
+| S11 | Slides for GA, Hill Climbing and comparison; rehearsal; viva practice | Slides | 4 h |
 
 **Workload check:** Zoha ≈ 32.5 h, Noor ≈ 29 h, Ali ≈ 31 h (plus integration lead duties), Aisha ≈ 33.5 h. These are hands-on hours, without waiting for long runs. Every member codes, tests, writes a report section and presents.
 
@@ -1277,13 +1277,13 @@ The full step-by-step order is in [TASK_ORDER.md](TASK_ORDER.md). The main depen
 | S8 (full sweep) | S5, S6, N6 | Needs the harness, fixed GA parameters and the final simulator |
 | S9, N8 | S8, A8 | Need the final CSV files |
 | Z11 (report) | All report sections | Puts them together |
-| Day 7 tasks | Z11, A10 | Slides use the final report and released code |
+| Step 11 tasks | Z11, A10 | Slides use the final report and released code |
 
-**Parallel work:** GA and CSP code are written at the same time (Day 1 to Day 3). They only meet in the integration test and the experiments. The Implementation Guide says "do not start the GA until the CSP passes its brute-force check". We respect this by making **GA tuning and the comparison** wait for GATE 2. GA coding does not wait.
+**Parallel work:** GA and CSP code are written at the same time (Steps 1 to 5). They only meet in the integration test and the experiments. The Implementation Guide says "do not start the GA until the CSP passes its brute-force check". We respect this by making **GA tuning and the comparison** wait for GATE 2. GA coding does not wait.
 
 ### 11.4 Halfway Mark
 
-**When:** end of Day 3. **Checked by:** Ali (A6), with all four present.
+**When:** end of Step 5. **Checked by:** Ali (A6), with all four present.
 
 | # | Must be true on `dev` | Evidence |
 | - | --------------------- | -------- |
@@ -1308,17 +1308,17 @@ The full step-by-step order is in [TASK_ORDER.md](TASK_ORDER.md). The main depen
 
 ## 12. Milestones
 
-Day 1 is the first working day. Write the real dates here: Day 1 = `____`, Day 7 = `____`.
+The steps are the ones in [TASK_ORDER.md](TASK_ORDER.md).
 
-| Day | Focus | Done when | Gate |
-| --- | ----- | --------- | ---- |
-| Day 1 | Repo setup, interface agreement, stubs, data model, data files; start simulator, loader, CSP and GA code | Stubs and `model.py` on `dev`; simulator draft ready | – |
-| Day 2 | Simulator tests, generator, MRV + forward checking, greedy seeds, Hill Climbing | Simulator tests pass | **GATE 1:** simulator unit tests pass |
-| Day 3 | Least-cost ordering, branch-and-bound, unit tests, metrics, integration test, `main.py`, harness smoke run | CSP equals brute force for n ≤ 5; everything merged | **GATE 2:** CSP matches brute force · **HALFWAY MARK** |
-| Day 4 | GA tuning, plots code, ablation script, simulator speed-up, real house data; start the full sweep in the evening | Sweep and ablation running | – |
-| Day 5 | Finish runs; result tables; final figures; example day; report drafts | All runs saved to CSV | **GATE 3:** all runs saved to CSV |
-| Day 6 | Final report sections, final regression, release `dev` → `main`, report assembly | `main` tagged `v1.0`; full report draft | – |
-| Day 7 | Slides, live demo, viva rehearsal, submission | Submitted | – |
+| Steps | Focus | Done when | Gate |
+| ----- | ----- | --------- | ---- |
+| 1–2 | Repo setup, interface agreement, stubs, data model, data files; start simulator, loader, CSP and GA code | Stubs and `model.py` on `dev`; simulator draft ready | – |
+| 3 | Simulator tests, generator, MRV + forward checking, greedy seeds, Hill Climbing | Simulator tests pass | **GATE 1:** simulator unit tests pass |
+| 4–5 | Least-cost ordering, branch-and-bound, unit tests, metrics, integration test, `main.py`, harness smoke run | CSP equals brute force for n ≤ 5; everything merged | **GATE 2:** CSP matches brute force · **HALFWAY MARK** |
+| 6 | GA tuning, plots code, ablation script, simulator speed-up, real house data | Sweep and ablation ready to start | – |
+| 7–8 | Full sweep and ablation runs; result tables; final figures; example day; report drafts | All runs saved to CSV | **GATE 3:** all runs saved to CSV |
+| 9–10 | Final report sections, final regression, release `dev` → `main`, report assembly | `main` tagged `v1.0`; full report draft | – |
+| 11 | Slides, live demo, viva rehearsal, submission | Submitted | – |
 
 ---
 
@@ -1412,10 +1412,10 @@ Mark each test ✅ Pass or ❌ Fail when it is run. ⬜ = not run yet.
 
 | ID | Risk | Effect | Plan |
 | -- | ---- | ------ | ---- |
-| R-01 | Only 7 days | Little time to recover from delays | Clear daily steps, halfway check, cut list in 11.4 |
+| R-01 | Only 7 days | Little time to recover from delays | Clear step-by-step order, halfway check, cut list in 11.4 |
 | R-02 | A simulator bug | Every result is wrong | Simulator first, tested hardest (GATE 1); any later change marks dependent tests 🔄 |
-| R-03 | Interfaces change after Day 1 | Other members' code breaks | Interface keepers approve; changes are agreed in the group chat and recorded in Section 11.1 |
-| R-04 | Full sweep takes too long | No results by Day 5 | 20 s budget, `multiprocessing.Pool`, start on Day 4 evening; reduce seeds if needed |
+| R-03 | Interfaces change after Step 1 | Other members' code breaks | Interface keepers approve; changes are agreed in the group chat and recorded in Section 11.1 |
+| R-04 | Full sweep takes too long | No results in time for Step 8 | 20 s budget, `multiprocessing.Pool`, start in the evening and run overnight; reduce seeds if needed |
 | R-05 | CSP too slow even for small n | Brute-force check and ablation delayed | Speed-ups SH-01; test with n ≤ 5 first |
 | R-06 | GA tuned on the test instances | Unfair comparison | Separate tuning seeds (11.1.6) |
 | R-07 | Different Python versions or machines | Different results or errors | Same Python minor version; all final runs on one machine |
@@ -1439,22 +1439,22 @@ Mark each test ✅ Pass or ❌ Fail when it is run. ⬜ = not run yet.
 
 ## 15. Open Decisions
 
-Each decision has a default. If nobody objects by the "Decide by" time, the default is used.
+Each decision has a default. If nobody objects by the "Decide by" step, the default is used.
 
 | ID | Decision | Default (proposal) | Owner | Decide by |
 | -- | -------- | ------------------ | ----- | --------- |
-| OD-01 | Time budget per run | 20 s for all runs (the guide's own suggestion); 60 s for n ≥ 12 only if time allows | Aisha, Ali | Day 3 PM |
-| OD-02 | Sweep size if the smoke run shows it is too slow | Keep 10 instances per n; reduce GA/HC seeds from 10 to 5 | Aisha | Day 4 |
-| OD-03 | Solar factor (1 kW vs no panel) | Full sweep with 1 kW; no-panel runs only for n ≤ 10 if time allows | Aisha, Zoha | Day 3 PM |
-| OD-04 | Generator outages: guide §2.5 says k ∈ {3, 4, 5} one- or two-hour outages; §7.1 uses light (3 × 1 h) and heavy (4 × 2 h) | `pressure` sets the count and length; start times are random by seed | Zoha | Day 1 AM |
-| OD-05 | Extra files not in the guide's layout (`src/__init__.py`, `metrics.py`, `ablation.py`, split test files) | Use them, so no two people edit the same file | All | Day 1 AM |
-| OD-06 | Whose house is the "real house" | Decide in the Day 1 meeting | Zoha | Day 1 AM |
-| OD-07 | GA repair step | Skip unless the GA is ahead of schedule on Day 4 | Aisha | Day 4 |
-| OD-08 | Report and slide format (Word, Google Docs, LaTeX) and whether they go in the repo | Shared online document; final PDF added to `docs/` on Day 6 | Zoha | Day 1 AM |
-| OD-09 | Which Could Have (if any) | None until GATE 3; then Simulated Annealing first | All | Day 5 PM |
-| OD-10 | Python version | 3.11 or newer; same minor version for all four | Ali | Day 1 AM |
-| OD-11 | Missing house values: `soc0`, `max_charge_w`, `base_w` | Zoha proposes values in the Day 1 meeting | Zoha | Day 1 AM |
-| OD-12 | Fridge window detail: must the run only *start* inside its 2-hour window, or also *finish* inside it? | Start inside (as the guide says): the last legal start is the last slot of the window | Zoha, Noor | Day 1 AM |
+| OD-01 | Time budget per run | 20 s for all runs (the guide's own suggestion); 60 s for n ≥ 12 only if time allows | Aisha, Ali | Step 5 |
+| OD-02 | Sweep size if the smoke run shows it is too slow | Keep 10 instances per n; reduce GA/HC seeds from 10 to 5 | Aisha | Step 6 |
+| OD-03 | Solar factor (1 kW vs no panel) | Full sweep with 1 kW; no-panel runs only for n ≤ 10 if time allows | Aisha, Zoha | Step 5 |
+| OD-04 | Generator outages: guide §2.5 says k ∈ {3, 4, 5} one- or two-hour outages; §7.1 uses light (3 × 1 h) and heavy (4 × 2 h) | `pressure` sets the count and length; start times are random by seed | Zoha | Step 1 |
+| OD-05 | Extra files not in the guide's layout (`src/__init__.py`, `metrics.py`, `ablation.py`, split test files) | Use them, so no two people edit the same file | All | Step 1 |
+| OD-06 | Whose house is the "real house" | Decide in the Step 1 meeting | Zoha | Step 1 |
+| OD-07 | GA repair step | Skip unless the GA is ahead of schedule in Step 6 | Aisha | Step 6 |
+| OD-08 | Report and slide format (Word, Google Docs, LaTeX) and whether they go in the repo | Shared online document; final PDF added to `docs/` in Step 10 | Zoha | Step 1 |
+| OD-09 | Which Could Have (if any) | None until GATE 3; then Simulated Annealing first | All | Step 8 |
+| OD-10 | Python version | 3.11 or newer; same minor version for all four | Ali | Step 1 |
+| OD-11 | Missing house values: `soc0`, `max_charge_w`, `base_w` | Zoha proposes values in the Step 1 meeting | Zoha | Step 1 |
+| OD-12 | Fridge window detail: must the run only *start* inside its 2-hour window, or also *finish* inside it? | Start inside (as the guide says): the last legal start is the last slot of the window | Zoha, Noor | Step 1 |
 
 ---
 

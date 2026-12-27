@@ -201,7 +201,7 @@ If you're unsure which version is correct, **ask the teammate who wrote the othe
 4. **Pull from `dev` before you start and before you merge.**
 5. **Never push code that doesn't run.** `python -m pytest` must pass.
 6. **Edit only your own files.** Two people editing the same file causes most conflicts. The owner of each file is in [SRS §9.3](SRS.md#93-project-folder-structure). **Exception:** everyone edits `docs/TASK_ORDER.md`, but only the icons of their own tasks (Step 4).
-7. **Ask in the group chat before changing a shared name** (data classes, function names, CSV columns in [SRS §11.1](SRS.md#111-interfaces-to-agree-on-day-1)). Other people's code depends on them.
+7. **Ask in the group chat before changing a shared name** (data classes, function names, CSV columns in [SRS §11.1](SRS.md#111-interfaces-to-agree-first)). Other people's code depends on them.
 8. **Don't commit** `.venv/`, `__pycache__/`, test output or passwords.
 9. **Write clear commit messages** with your task ID: "A3: add MRV", not "update" or "fix".
 
