@@ -1,10 +1,47 @@
-from src.instance import clock_to_slot, generate, load_instance, make_tasks
+import json
+import shutil
+
+from src.instance import block_slots, clock_to_slot, generate, load_instance, make_tasks
 
 
 def test_clock_to_slot():
     assert clock_to_slot("06:00")==12
     assert clock_to_slot("00:00")==0
     assert clock_to_slot("24:00")==48
+
+
+def test_block_slots():
+    assert block_slots("06:00", "07:00")==[12, 13]
+    assert block_slots("00:00", "24:00")==list(range(48))
+    assert block_slots("23:00", "01:00")==[46, 47, 0, 1]
+    assert block_slots("23:00", "00:00")==[46, 47]
+
+
+def test_empty_block():
+    for start, end in [("10:00", "10:00"), ("24:00", "00:00")]:
+        try:
+            block_slots(start, end)
+            assert False
+        except ValueError:
+            pass
+
+
+def test_house_with_blocks_past_midnight(tmp_path):
+    shutil.copytree("data", tmp_path/"data")
+    folder=str(tmp_path/"data")
+
+    file=open(folder+"/timetable.json", "w")
+    json.dump({"outages": [["23:00", "01:00"]]}, file)
+    file.close()
+
+    file=open(folder+"/tariff.json", "w")
+    json.dump({"offpeak_rs_per_kwh": 45, "peak_rs_per_kwh": 55, "peak_hours": ["22:00", "02:00"]}, file)
+    file.close()
+
+    inst=load_instance(folder)
+
+    assert [t for t in range(48) if inst.outage[t]]==[0, 1, 46, 47]
+    assert [t for t in range(48) if inst.price[t]==55]==[0, 1, 2, 3, 44, 45, 46, 47]
 
 
 def test_fridge_expansion():

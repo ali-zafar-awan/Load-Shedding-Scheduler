@@ -6,10 +6,12 @@ from src.csp import solve_csp
 from src.ga import run_ga
 from src.hill_climb import run_hill_climb
 from src.instance import generate
+from src.simulator import simulate
 
 CSV_COLUMNS = [
     "n", "instance", "pressure", "algo", "seed", "cost_rs",
-    "violations", "feasible", "runtime_s", "nodes", "evals", "status",
+    "violations", "unserved_wh", "feasible", "runtime_s", "nodes", "evals",
+    "status",
 ]
 
 TIME_BUDGET_S = 20
@@ -53,6 +55,9 @@ def run_one(job):
         row["cost_rs"] = result["cost"]
         row["runtime_s"] = result["runtime"]
         row["evals"] = result["evals"]
+        # stays empty if the csp found no schedule
+        if result["assign"] is not None:
+            row["unserved_wh"] = simulate(inst, result["assign"]).unserved_wh
     except Exception as e:
         print("failed:", job, e)
         row["status"] = "error"

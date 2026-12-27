@@ -394,7 +394,7 @@ Task names follow the guide: `"ac#1"`, `"ac#2"`, `"fridge@14"`.
 
 `results/runs.csv` columns (Implementation Guide §7.2):
 
-`n, instance, pressure, algo, seed, cost_rs, violations, feasible, runtime_s, nodes, evals, status`
+`n, instance, pressure, algo, seed, cost_rs, violations, unserved_wh, feasible, runtime_s, nodes, evals, status`
 
 ### 5.5 Main Components / Modules
 
@@ -453,8 +453,8 @@ sequenceDiagram
 
 | ID | Requirement |
 | -- | ----------- |
-| FR-INPUT-01 | The system shall read outages from `data/timetable.json` as `[start, end)` clock times and convert them to `outage[t]` (True/False for each of the 48 slots). |
-| FR-INPUT-02 | The system shall read off-peak rate, peak rate and peak hours from `data/tariff.json` and build `price[t]` in Rs/kWh for each slot. |
+| FR-INPUT-01 | The system shall read outages from `data/timetable.json` as `[start, end)` clock times and convert them to `outage[t]` (True/False for each of the 48 slots). A block may pass midnight: `["23:00", "01:00"]` covers 23:00–24:00 and 00:00–01:00 of the same day. An empty block is an error. |
+| FR-INPUT-02 | The system shall read off-peak rate, peak rate and peak hours from `data/tariff.json` and build `price[t]` in Rs/kWh for each slot. Peak hours may also pass midnight. |
 | FR-INPUT-03 | The system shall read the battery (capacity, initial SOC, minimum SOC, maximum charge power, inverter limit, efficiency), grid limit, base load and panel size from `data/house.json`. |
 | FR-INPUT-04 | The system shall read appliance templates from `data/appliances.json` with the fields `name`, `power_w`, `duration_min`, and optional `essential`, `duty_window_min`, `window`, `runs`, `after`. |
 | FR-INPUT-05 | The system shall build `solar[t]` with `solar_profile(panel_kw, sunrise_h, sunset_h, weather)`: a sine curve between sunrise and sunset, scaled by panel size and weather. |
@@ -890,6 +890,8 @@ Load-Shedding-Scheduler/
 │   ├── test_metrics.py       # ★                                               (Noor)
 │   ├── test_integration.py   # ★                                               (Noor)
 │   ├── test_csp.py           # ★ replaces the CSP part of test_solvers.py      (Ali)
+│   ├── test_ablation.py      # ★                                               (Ali)
+│   ├── test_experiments.py   # ★                                               (Aisha)
 │   └── test_ga_hc.py         # ★ replaces the GA/HC part of test_solvers.py    (Aisha)
 ├── results/
 │   ├── runs.csv              # full sweep                                      (Aisha)
@@ -902,6 +904,7 @@ Load-Shedding-Scheduler/
 │   └── GIT_GUIDE.md          # Git workflow
 ├── report/                   # ★ report sections, one file per member        (all)
 │   └── csp.md                # CSP method, testing, ablation                   (Ali)
+├── README.md                 # setup and usage                                 (Ali)
 ├── main.py                   # run one house, print + plot                     (Zoha)
 ├── requirements.txt          #                                                 (Ali)
 └── .gitignore                #                                                 (Ali)
@@ -1132,7 +1135,7 @@ class SimResult:
 
 | File | Columns | Owner |
 | ---- | ------- | ----- |
-| `results/runs.csv` | `n, instance, pressure, algo, seed, cost_rs, violations, feasible, runtime_s, nodes, evals, status` | Aisha |
+| `results/runs.csv` | `n, instance, pressure, algo, seed, cost_rs, violations, unserved_wh, feasible, runtime_s, nodes, evals, status` | Aisha |
 | `results/ablation.csv` (**proposed**) | `n, instance, pressure, variant, status, cost_rs, nodes, evals, runtime_s, first_solution_s` | Ali |
 | `results/summary.csv` (**proposed**) | `algo, n, pressure, feasibility_rate, mean_violations, mean_unserved_wh, mean_cost_rs, median_gap, gap_q1, gap_q3, mean_runtime_s, mean_effort, proven_infeasible` | Noor |
 | `results/figures/*.png` (**proposed**) | `runtime_vs_n.png`, `feasibility_vs_n.png`, `gap_vs_n.png`, `ablation_nodes.png`, `example_day.png` | Aisha, Zoha |
@@ -1332,70 +1335,71 @@ Mark each test ✅ Pass or ❌ Fail when it is run. ⬜ = not run yet.
 
 | Test ID | Test Description | Steps | Expected Result | Pass/Fail |
 | ------- | ---------------- | ----- | --------------- | --------- |
-| TC-SIM-01 | Base cost with nothing else | No tasks, no outages, no solar; simulate | Cost = base energy × price (plus the first battery top-up if `soc0 < 1`); SOC stays at 100 % after the first top-up | ⬜ |
-| TC-SIM-02 | Battery drain in an outage | One outage, only base load | SOC drops by exactly base W × 0.5 h / η per outage slot | ⬜ |
-| TC-SIM-03 | Inverter overload | 1,200 W AC in an outage slot, 1,000 W inverter | `over_inverter_w == 200` and `feasible == False` | ⬜ |
-| TC-SIM-04 | Monotonicity | Random partial schedules; add one task | Cost never goes down; violations never go down | ⬜ |
-| TC-SIM-05 | Precedence check | Washer starts before the pump ends | `order_violations == 1` | ⬜ |
-| TC-SIM-06 | Grid limit | Grid-on slot with load above `grid_cap_w` | `over_grid_w > 0`, `feasible == False` | ⬜ |
-| TC-SIM-07 | Minimum SOC | Long outage with heavy essential load | SOC never below `soc_min`; shortfall in `unserved_wh` | ⬜ |
-| TC-SIM-08 | Surplus solar | Solar above load at midday | Battery charges; SOC never above 1.0 | ⬜ |
+| TC-SIM-01 | Base cost with nothing else | No tasks, no outages, no solar; simulate | Cost = base energy × price (plus the first battery top-up if `soc0 < 1`); SOC stays at 100 % after the first top-up | ✅ |
+| TC-SIM-02 | Battery drain in an outage | One outage, only base load | SOC drops by exactly base W × 0.5 h / η per outage slot | ✅ |
+| TC-SIM-03 | Inverter overload | 1,200 W AC in an outage slot, 1,000 W inverter | `over_inverter_w == 200` and `feasible == False` | ✅ |
+| TC-SIM-04 | Monotonicity | Random partial schedules; add one task | Cost never goes down; violations never go down | ✅ |
+| TC-SIM-05 | Precedence check | Washer starts before the pump ends | `order_violations == 1` | ✅ |
+| TC-SIM-06 | Grid limit | Grid-on slot with load above `grid_cap_w` | `over_grid_w > 0`, `feasible == False` | ✅ |
+| TC-SIM-07 | Minimum SOC | Long outage with heavy essential load | SOC never below `soc_min`; shortfall in `unserved_wh` | ✅ |
+| TC-SIM-08 | Surplus solar | Solar above load at midday | Battery charges; SOC never above 1.0 | ✅ |
 
 ### 13.2 Input and generator tests (`tests/test_instance.py`, Zoha)
 
 | Test ID | Test Description | Steps | Expected Result | Pass/Fail |
 | ------- | ---------------- | ----- | --------------- | --------- |
-| TC-INS-01 | Clock to slot | `clock_to_slot("06:00")`, `("00:00")`, `("24:00")` | 12, 0, 48 | ⬜ |
-| TC-INS-02 | Fridge expansion | Load the demo house | 12 fridge tasks, all `essential == True` | ⬜ |
-| TC-INS-03 | AC runs | AC with `runs: 2` | 2 AC tasks and a precedence pair `ac#1` → `ac#2` | ⬜ |
-| TC-INS-04 | Washer after pump | Load the demo house | Precedence pair (pump, washer) exists | ⬜ |
-| TC-INS-05 | Domains | Every task in the demo house | Domain non-empty and inside 0 … 47 | ⬜ |
-| TC-INS-06 | Seeded generator | `generate(8, 1)` twice; `generate(8, 2)` | First two identical; third different | ⬜ |
-| TC-INS-07 | Generator content | `generate(n, seed)` for n = 4 … 20 | Fridge always included; n appliances | ⬜ |
-| TC-INS-08 | Bad input | Window shorter than run; unknown `after`; time `"06:15"` | `ValueError` with a clear message | ⬜ |
+| TC-INS-01 | Clock to slot | `clock_to_slot("06:00")`, `("00:00")`, `("24:00")` | 12, 0, 48 | ✅ |
+| TC-INS-02 | Fridge expansion | Load the demo house | 12 fridge tasks, all `essential == True` | ✅ |
+| TC-INS-03 | AC runs | AC with `runs: 2` | 2 AC tasks and a precedence pair `ac#1` → `ac#2` | ✅ |
+| TC-INS-04 | Washer after pump | Load the demo house | Precedence pair (pump, washer) exists | ✅ |
+| TC-INS-05 | Domains | Every task in the demo house | Domain non-empty and inside 0 … 47 | ✅ |
+| TC-INS-06 | Seeded generator | `generate(8, 1)` twice; `generate(8, 2)` | First two identical; third different | ✅ |
+| TC-INS-07 | Generator content | `generate(n, seed)` for n = 4 … 20 | Fridge always included; n appliances | ✅ |
+| TC-INS-08 | Bad input | Window shorter than run; unknown `after`; time `"06:15"` | `ValueError` with a clear message | ✅ |
+| TC-INS-09 | Blocks past midnight | Outage 23:00–01:00, peak hours 22:00–02:00; empty block | Slots at both ends of the day are set; empty block gives `ValueError` | ✅ |
 
 ### 13.3 CSP tests (`tests/test_csp.py`, Ali)
 
 | Test ID | Test Description | Steps | Expected Result | Pass/Fail |
 | ------- | ---------------- | ----- | --------------- | --------- |
-| TC-CSP-01 | Small feasible instance | Hand-made 3-task instance | `status == "complete"`, schedule has zero violations | ⬜ |
-| TC-CSP-02 | Brute-force optimum (GATE 2) | Generated instances with n ≤ 5; compare to brute-force enumeration | Same optimal cost; same infeasible verdicts | ⬜ |
-| TC-CSP-03 | Proven infeasible | AC whose whole window is inside an outage, 1,000 W inverter | `status == "complete"`, `assign is None` | ⬜ |
-| TC-CSP-04 | Timeout | Large instance, `time_limit=0.5` | `status == "timeout"`; returns within the limit plus a small margin | ⬜ |
-| TC-CSP-05 | Switches agree | All switch combinations with `bnb=True` | Same optimal cost for every combination | ⬜ |
-| TC-CSP-06 | Statistics | Any solved instance | `nodes > 0`, `evals > 0`, `first_solution_s ≤ runtime` | ⬜ |
+| TC-CSP-01 | Small feasible instance | Hand-made 3-task instance | `status == "complete"`, schedule has zero violations | ✅ |
+| TC-CSP-02 | Brute-force optimum (GATE 2) | Generated instances with n ≤ 5; compare to brute-force enumeration | Same optimal cost; same infeasible verdicts | ✅ |
+| TC-CSP-03 | Proven infeasible | AC whose whole window is inside an outage, 1,000 W inverter | `status == "complete"`, `assign is None` | ✅ |
+| TC-CSP-04 | Timeout | Large instance, `time_limit=0.5` | `status == "timeout"`; returns within the limit plus a small margin | ✅ |
+| TC-CSP-05 | Switches agree | All switch combinations with `bnb=True` | Same optimal cost for every combination | ✅ |
+| TC-CSP-06 | Statistics | Any solved instance | `nodes > 0`, `evals > 0`, `first_solution_s ≤ runtime` | ✅ |
 
 ### 13.4 GA and Hill Climbing tests (`tests/test_ga_hc.py`, Aisha)
 
 | Test ID | Test Description | Steps | Expected Result | Pass/Fail |
 | ------- | ---------------- | ----- | --------------- | --------- |
-| TC-GA-01 | Genes stay legal | Run crossover and mutation many times | Every gene inside its task's domain | ⬜ |
-| TC-GA-02 | Repeatable | `run_ga(inst, seed=3)` twice | Identical results | ⬜ |
-| TC-GA-03 | Penalty | Feasible schedule; then one of each violation | Penalty 0; then > 0 for each violation type | ⬜ |
-| TC-GA-04 | Elitism | Record best fitness per generation | Never gets worse | ⬜ |
-| TC-GA-05 | Time limit | `time_limit=1` on a large instance | Stops within the limit plus a small margin | ⬜ |
-| TC-HC-01 | Climb improves | Run one climb from a random start | Final fitness ≤ start fitness | ⬜ |
-| TC-HC-02 | Budget and seed | `max_evals=500`, same seed twice | `evals ≤ 500`; identical results | ⬜ |
+| TC-GA-01 | Genes stay legal | Run crossover and mutation many times | Every gene inside its task's domain | ✅ |
+| TC-GA-02 | Repeatable | `run_ga(inst, seed=3)` twice | Identical results | ✅ |
+| TC-GA-03 | Penalty | Feasible schedule; then one of each violation | Penalty 0; then > 0 for each violation type | ✅ |
+| TC-GA-04 | Elitism | Record best fitness per generation | Never gets worse | ✅ |
+| TC-GA-05 | Time limit | `time_limit=1` on a large instance | Stops within the limit plus a small margin | ✅ |
+| TC-HC-01 | Climb improves | Run one climb from a random start | Final fitness ≤ start fitness | ✅ |
+| TC-HC-02 | Budget and seed | `max_evals=500`, same seed twice | `evals ≤ 500`; identical results | ✅ |
 
 ### 13.5 Edge cases
 
 | Test ID | Test Description | Steps | Expected Result | Pass/Fail |
 | ------- | ---------------- | ----- | --------------- | --------- |
-| TC-EDGE-01 | Window equals run length | Task with window exactly its duration | Domain has exactly one value | ⬜ |
-| TC-EDGE-02 | No outages | Empty timetable | No inverter or battery violations possible | ⬜ |
-| TC-EDGE-03 | Load exactly at inverter limit | 1,000 W total load in an outage, 1,000 W inverter | Allowed (constraint is ≤); no over-inverter violation | ⬜ |
-| TC-EDGE-04 | End of day | Task that ends at slot 48 (`latest_end = 48`) | Simulated correctly; no index error | ⬜ |
+| TC-EDGE-01 | Window equals run length | Task with window exactly its duration | Domain has exactly one value | ✅ |
+| TC-EDGE-02 | No outages | Empty timetable | No inverter or battery violations possible | ✅ |
+| TC-EDGE-03 | Load exactly at inverter limit | 1,000 W total load in an outage, 1,000 W inverter | Allowed (constraint is ≤); no over-inverter violation | ✅ |
+| TC-EDGE-04 | End of day | Task that ends at slot 48 (`latest_end = 48`) | Simulated correctly; no index error | ✅ |
 
 ### 13.6 Metrics, experiments and integration tests
 
 | Test ID | Test Description | Steps | Expected Result | Pass/Fail |
 | ------- | ---------------- | ----- | --------------- | --------- |
-| TC-EXP-01 | Harness smoke run | n = 4 and 6, 2 instances, 5 s budget | CSV has exactly the agreed columns; one row per run | ⬜ |
-| TC-EXP-02 | Metrics | Hand-made CSV with known values | Feasibility rate, gap and means equal hand-calculated values | ⬜ |
-| TC-EXP-03 | Ablation smoke run | n = 4, all five variants | 5 rows per instance; `"all"` cost equals CSP optimum | ⬜ |
-| TC-INT-01 | Same judge for all | One seeded instance; run CSP, GA, HC; re-simulate each schedule | Re-simulated cost and feasibility equal the reported values | ⬜ |
-| TC-INT-02 | CSP is cheapest | Same instance; CSP completes | CSP cost ≤ cost of every feasible GA/HC result | ⬜ |
-| TC-INT-03 | Main program | `python main.py --algo csp`, `ga`, `hc` | Each prints a schedule and cost; no error | ⬜ |
+| TC-EXP-01 | Harness smoke run | n = 4 and 6, 2 instances, 5 s budget | CSV has exactly the agreed columns; one row per run | ✅ |
+| TC-EXP-02 | Metrics | Hand-made CSV with known values | Feasibility rate, gap and means equal hand-calculated values | ✅ |
+| TC-EXP-03 | Ablation smoke run | n = 4, all five variants | 5 rows per instance; `"all"` cost equals CSP optimum | ✅ |
+| TC-INT-01 | Same judge for all | One seeded instance; run CSP, GA, HC; re-simulate each schedule | Re-simulated cost and feasibility equal the reported values | ✅ |
+| TC-INT-02 | CSP is cheapest | Same instance; CSP completes | CSP cost ≤ cost of every feasible GA/HC result | ✅ |
+| TC-INT-03 | Main program | `python main.py --algo csp`, `ga`, `hc` | Each prints a schedule and cost; no error | ✅ |
 
 ### 13.7 Complete system tests
 
@@ -1403,7 +1407,7 @@ Mark each test ✅ Pass or ❌ Fail when it is run. ⬜ = not run yet.
 | ------- | ---------------- | ----- | --------------- | --------- |
 | TC-SYS-01 | Full sweep | Run `python -m src.experiments` | `runs.csv` has 140 × 21 = 2,940 rows (fewer only if seeds were reduced as per 11.4) | ⬜ |
 | TC-SYS-02 | Example day | Run `main.py` on the real house | Fridge never cut (`unserved_wh == 0`); AC not in outage slots; figure saved | ⬜ |
-| TC-SYS-03 | Fresh clone | Clone `dev`, new venv, `pip install -r requirements.txt`, `python -m pytest` | All tests pass | ⬜ |
+| TC-SYS-03 | Fresh clone | Clone `dev`, new venv, `pip install -r requirements.txt`, `python -m pytest` | All tests pass | ✅ |
 | TC-SYS-04 | Reproducibility | Re-run 3 random rows of the sweep | Same cost, violations and feasibility (runtime may differ) | ⬜ |
 
 ---

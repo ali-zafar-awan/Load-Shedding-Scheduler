@@ -39,6 +39,24 @@ def clock_to_slot(hhmm):
     return slot
 
 
+def block_slots(start, end):
+    first=clock_to_slot(start)
+    last=clock_to_slot(end)
+
+    if first<last:
+        slots=list(range(first, last))
+    elif first>last:
+        # the block passes midnight, so it covers the end and the start of the day
+        slots=list(range(first, SLOTS))+list(range(0, last))
+    else:
+        slots=[]
+
+    if len(slots)==0:
+        raise ValueError("time block "+start+" to "+end+" is empty")
+
+    return slots
+
+
 def solar_profile(panel_kw, sunrise_h=6.7, sunset_h=17.2, weather=0.8):
     solar=[]
 
@@ -144,16 +162,13 @@ def load_instance(data_dir="data"):
 
     outage=[False]*SLOTS
     for block in timetable["outages"]:
-        start=clock_to_slot(block[0])
-        end=clock_to_slot(block[1])
-        for t in range(start, end):
+        for t in block_slots(block[0], block[1]):
             outage[t]=True
 
-    peak_start=clock_to_slot(tariff["peak_hours"][0])
-    peak_end=clock_to_slot(tariff["peak_hours"][1])
+    peak=block_slots(tariff["peak_hours"][0], tariff["peak_hours"][1])
     price=[]
     for t in range(SLOTS):
-        if t>=peak_start and t<peak_end:
+        if t in peak:
             price.append(tariff["peak_rs_per_kwh"])
         else:
             price.append(tariff["offpeak_rs_per_kwh"])
