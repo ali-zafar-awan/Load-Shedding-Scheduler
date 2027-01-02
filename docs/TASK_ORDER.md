@@ -131,7 +131,7 @@ Start both long runs on **one machine** (the same machine for all runs). While t
 | ⬜ S8 | Aisha | Full sweep → `results/runs.csv`. **GATE 3: all runs saved to CSV** | S5, S6, N6 (or the skip decision) |
 | ✅ A8 | Ali | Full ablation → `results/ablation.csv` | A7, N6 (or the skip decision) |
 | ⬜ Z8 | Zoha | Report draft: overview, problem statement, input/data | Z7 |
-| ⬜ N7 | Noor | Report draft: simulator logic, battery policy, monotone properties, metrics | N6 (or the skip decision) |
+| ✅  N7 | Noor | Report draft: simulator logic, battery policy, monotone properties, metrics | N6 (or the skip decision) |
 
 ### Step 8 — Results, Figures and Tables
 
